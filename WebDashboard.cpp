@@ -44,10 +44,10 @@ String WebDashboard_c::configJson() const {
   snprintf(buf, sizeof(buf),
     "{\"pattern\":%u,\"margin\":%.1f,\"rows\":%u,\"row_len\":%.1f,\"pitch\":%.1f,\"scan_pwm\":%.1f,"
     "\"turn_pwm\":%.1f,\"turn_min\":%.1f,\"side\":%d,\"lead\":%.1f,"
-    "\"r_left\":%.3f,\"r_right\":%.3f,\"sep\":%.3f}",
+    "\"r_left\":%.3f,\"r_right\":%.3f,\"sep\":%.3f,\"log_ms\":%u}",
     (unsigned)c.pattern, c.margin_mm, c.rows, c.row_length_mm, c.row_pitch_mm, c.scan_pwm,
     c.turn_pwm, c.turn_min_pwm, c.side, c.sensor_lead_mm,
-    c.wheel_radius_left_mm, c.wheel_radius_right_mm, c.wheel_separation_mm);
+    c.wheel_radius_left_mm, c.wheel_radius_right_mm, c.wheel_separation_mm, (unsigned)c.log_interval_ms);
   return String(buf);
 }
 
@@ -147,6 +147,7 @@ void WebDashboard_c::handleConfig() {
   if (web.hasArg("r_left"))   { c.wheel_radius_left_mm = web.arg("r_left").toFloat(); any = true; }
   if (web.hasArg("r_right"))  { c.wheel_radius_right_mm = web.arg("r_right").toFloat(); any = true; }
   if (web.hasArg("sep"))      { c.wheel_separation_mm = web.arg("sep").toFloat(); any = true; }
+  if (web.hasArg("log_ms"))   { c.log_interval_ms = (uint16_t)constrain(web.arg("log_ms").toInt(), 0L, 1000L); any = true; }
 
   if (any && !controller.setConfig(c)) {
     String err = "{\"ok\":false,\"error\":\"";

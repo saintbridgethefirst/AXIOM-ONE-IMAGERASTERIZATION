@@ -434,6 +434,11 @@ label.file span {
               <div class="field" id="fld-turn_pwm"><label for="cfg-turn_pwm">Turn max</label><input id="cfg-turn_pwm" type="number" min="5" max="120" step="1" value="30"></div>
               <div class="field" id="fld-turn_min"><label for="cfg-turn_min">Turn min</label><input id="cfg-turn_min" type="number" min="0" max="120" step="1" value="24"></div>
             </div>
+            <div class="label">Sampling</div>
+            <div class="fields">
+              <div class="field wide"><label for="cfg-log_ms">Log every (sampling rate)</label>
+                <select id="cfg-log_ms"><option value="10">10 ms (100 Hz)</option><option value="20" selected>20 ms (50 Hz)</option><option value="40">40 ms (25 Hz)</option><option value="80">80 ms (12.5 Hz)</option></select></div>
+            </div>
             <div class="label">Geometry (mm, from your calibration)</div>
             <div class="fields">
               <div class="field" id="fld-lead"><label for="cfg-lead">DN3 ahead of axle (row overrun)</label><input id="cfg-lead" type="number" min="0" max="80" step="0.5" value="40"></div>
@@ -609,7 +614,7 @@ label.file span {
       smooth: $('opt-smooth').checked,
     };
   }
-  const CFG_KEYS = ['pattern', 'margin', 'rows', 'row_len', 'pitch', 'side', 'scan_pwm', 'turn_pwm', 'turn_min', 'lead', 'sep', 'r_left', 'r_right'];
+  const CFG_KEYS = ['pattern', 'margin', 'rows', 'row_len', 'pitch', 'side', 'scan_pwm', 'turn_pwm', 'turn_min', 'lead', 'sep', 'r_left', 'r_right', 'log_ms'];
   function readCfg() {
     const c = {};
     for (const k of CFG_KEYS) c[k] = parseFloat($('cfg-' + k).value);
@@ -1624,7 +1629,8 @@ label.file span {
       if (hist.length > SENSOR_LAG_STEPS + 1) hist.shift();
 
       // Same logging as the robot: none while paused, half rate while turning.
-      if (mode !== 1 && step % 2 === 0 && ((mode !== 3 && mode !== 5 && mode !== 9) || step % 4 === 0)) {
+      const logK = Math.max(1, Math.round((cfg.log_ms || 20) / 10));   // log every logK 10 ms steps
+      if (mode !== 1 && step % logK === 0 && ((mode !== 3 && mode !== 5 && mode !== 9) || step % (2 * logK) === 0)) {
         const [hx, hy, hth] = hist[0];
         const c = Math.cos(hth), s = Math.sin(hth);
         const dn = offs.map(([fx, ly], i) => {

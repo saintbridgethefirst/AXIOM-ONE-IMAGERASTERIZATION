@@ -57,6 +57,7 @@ struct RasterConfig_t {
   float wheel_radius_left_mm; // odometry geometry (from your Phase 1 calibration)
   float wheel_radius_right_mm;
   float wheel_separation_mm;
+  uint16_t log_interval_ms;   // scan log period: 10, 20 (default, 50 Hz), 40 or 80 ms
 };
 
 /**
@@ -96,7 +97,7 @@ class Controller_c {
     // ---- Timing -----------------------------------------------------------
     static constexpr unsigned long UPDATE_INTERVAL_MS = 10;     // 100 Hz control loop
     static constexpr unsigned long TELEMETRY_INTERVAL_MS = 50;  // template CSV (Serial + TCP)
-    static constexpr unsigned long LOG_INTERVAL_MS = 20;        // 50 Hz scan log
+    static constexpr unsigned long LOG_INTERVAL_MS = 20;        // default scan log period (config.log_interval_ms)
     static constexpr unsigned long START_DELAY_MS = 1000;       // time to take your hand away
     static constexpr unsigned long SETTLE_MS = 300;             // pause between moves
     static constexpr unsigned long RAMP_MS = 300;               // soft start on straights
