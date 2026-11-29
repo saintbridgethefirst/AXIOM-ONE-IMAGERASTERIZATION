@@ -30,6 +30,7 @@ class RasterConfig_c {
   float wheel_radius_left_mm = 16.0;
   float wheel_radius_right_mm = 16.0;
   float wheel_separation_mm = 82.5;
+  int log_interval_ms = 20;          // scan log period (ms): 10, 20, 40 or 80
 
   RasterConfig_c copy() {
     RasterConfig_c c = new RasterConfig_c();
@@ -40,13 +41,14 @@ class RasterConfig_c {
     c.wheel_radius_left_mm = wheel_radius_left_mm;
     c.wheel_radius_right_mm = wheel_radius_right_mm;
     c.wheel_separation_mm = wheel_separation_mm;
+    c.log_interval_ms = log_interval_ms;
     return c;
   }
 
   String describe() {
     return (pattern == PATTERN_UTURN ? "U-turns" : "back and forth") + ", " + rows + " rows x "
       + nf(row_length_mm, 0, 0) + " mm, pitch " + nf(row_pitch_mm, 0, 1) + " mm, PWM "
-      + nf(scan_pwm, 0, 0);
+      + nf(scan_pwm, 0, 0) + ", log " + log_interval_ms + " ms";
   }
 }
 
@@ -181,7 +183,9 @@ class Controller_c {
     if (!(c.wheel_radius_left_mm >= 5 && c.wheel_radius_left_mm <= 50)) return false;
     if (!(c.wheel_radius_right_mm >= 5 && c.wheel_radius_right_mm <= 50)) return false;
     if (!(c.wheel_separation_mm >= 20 && c.wheel_separation_mm <= 200)) return false;
+    if (c.log_interval_ms < 10 || c.log_interval_ms > 200 || c.log_interval_ms % 10 != 0) return false;
     config = c;
+    log_timer.setIntervalMS(config.log_interval_ms);
     message = "Settings updated";
     return true;
   }
@@ -205,6 +209,7 @@ class Controller_c {
     if (j.hasKey("r_left")) c.wheel_radius_left_mm = j.getFloat("r_left");
     if (j.hasKey("r_right")) c.wheel_radius_right_mm = j.getFloat("r_right");
     if (j.hasKey("sep")) c.wheel_separation_mm = j.getFloat("sep");
+    if (j.hasKey("log_ms")) c.log_interval_ms = round(j.getFloat("log_ms"));
     return setConfig(c);
   }
 

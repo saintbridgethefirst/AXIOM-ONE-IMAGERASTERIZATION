@@ -453,6 +453,18 @@ class Simulator {
       }
       c.rows = maxRow + 1;
       c.pattern = uturn ? PATTERN_UTURN : PATTERN_BACK_AND_FORTH;
+      // Log period: the median gap between consecutive scan-row samples.
+      FloatList gapsT = new FloatList();
+      for (int k = 1; k < loaded.size(); k++) {
+        ScanSample_c s0 = loaded.get(k - 1), s1 = loaded.get(k);
+        if (s0.state == controller.SCANNING_ROW && s1.state == controller.SCANNING_ROW && s1.row == s0.row) {
+          gapsT.append(s1.t_ms - s0.t_ms);
+        }
+      }
+      if (gapsT.size() > 10) {
+        gapsT.sort();
+        c.log_interval_ms = constrain(round(gapsT.get(gapsT.size() / 2) / 10.0) * 10, 10, 200);
+      }
       if (maxX > 20) c.row_length_mm = round(maxX);
       if (gaps.size() > 0) {
         gaps.sort();

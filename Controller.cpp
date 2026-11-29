@@ -22,6 +22,7 @@ Controller_c::Controller_c()
   config.wheel_radius_left_mm = 16.0f;   // template nominal value
   config.wheel_radius_right_mm = 16.0f;  // template nominal value
   config.wheel_separation_mm = 82.5f;    // calibrated on our robot (template: 90)
+  config.log_interval_ms = LOG_INTERVAL_MS;
 
   run_id = 0;
   log_tick = 0;
@@ -124,7 +125,10 @@ bool Controller_c::setConfig(const RasterConfig_t &c) {
   if (!(c.wheel_radius_left_mm >= 5.0f && c.wheel_radius_left_mm <= 50.0f)) return false;
   if (!(c.wheel_radius_right_mm >= 5.0f && c.wheel_radius_right_mm <= 50.0f)) return false;
   if (!(c.wheel_separation_mm >= 20.0f && c.wheel_separation_mm <= 200.0f)) return false;
+  // Log period: a whole number of 10 ms control cycles, 10 to 200 ms.
+  if (c.log_interval_ms < 10 || c.log_interval_ms > 200 || c.log_interval_ms % 10 != 0) return false;
   config = c;
+  log_timer.setIntervalMS(config.log_interval_ms);
   message = "Settings updated";
   return true;
 }
