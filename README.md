@@ -327,7 +327,7 @@ instructions to repeat it.
 matches itself at 95–97 %.</sub></td>
 <td width="50%"><img src="group_report/docs/img/fig_step.png" alt="Edge step response"><br>
 <sub>A black/white edge as a step response: the robot reads about 20 ms late and rises more slowly
-than the twin (wider sensor spot).</sub></td>
+than the twin (a wider edge with long tails).</sub></td>
 </tr>
 </table>
 

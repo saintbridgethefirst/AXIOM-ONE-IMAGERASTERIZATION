@@ -23,7 +23,9 @@ from measure import row_offset, speed, picture
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data', 'robot_scans')
-FIG = os.path.join(HERE, '..', 'report', 'figures')
+# The first study has its own output folder, so running it never touches the report's
+# figures or report_numbers.tex (those come from analyse_sampling.py).
+FIG = os.path.join(HERE, 'first_study')
 RES = os.path.join(HERE, 'results')
 os.makedirs(FIG, exist_ok=True)
 RUNS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'twin_runs')
@@ -141,33 +143,35 @@ with open(os.path.join(RES, 'summary.csv'), 'w', newline='') as fh:
 S_ = {e['job']: e for e in summary}
 
 # ---------------------------------------------------------------- Figure: difference ladder
-fig, ax = plt.subplots(figsize=(3.4, 2.35))
-xs = np.arange(len(COND))
-for i, (scan, mk, dx) in enumerate([('run4', 'o', -0.15), ('new', 's', 0), ('run2', '^', 0.15)]):
+# Two panels instead of an inset, so nothing is drawn over the data: all conditions on
+# the left, C1-C4 enlarged on the right. Legend below both.
+fig, (ax, ins) = plt.subplots(1, 2, figsize=(3.4, 2.5), gridspec_kw=dict(width_ratios=[1.25, 1], wspace=0.35))
+SC = [('run4', 'o', -0.15), ('new', 's', 0), ('run2', '^', 0.15)]
+COLS = [C_CAL, C_TWIN, '#16a085']
+for i, (scan, mk, dx) in enumerate(SC):
     cs = [c for c in COND if f'{scan}_{c}' in S_]
-    m = [100 * S_[f'{scan}_{c}']['diff'] for c in cs]
-    s = [100 * S_[f'{scan}_{c}']['diff_sd'] for c in cs]
-    fill = 'white' if scan == 'run4' else None
-    ax.errorbar(xs[:len(cs)] + dx, m, yerr=s, marker=mk, ms=4.5, lw=1, capsize=2, label=LABEL[scan],
-                color=[C_CAL, C_TWIN, '#16a085'][i], mfc=fill)
-ax.axhspan(0, 100 * ROBOT_VS_ROBOT[0], color=C_ROBOT, alpha=0.10, lw=0)
-ax.text(4.35, 100 * ROBOT_VS_ROBOT[0] / 2, 'robot vs robot', color=C_ROBOT, fontsize=6, ha='right', va='center')
-ax.set_xticks(xs); ax.set_xticklabels(COND_LABEL, rotation=0, fontsize=6.5)
-ax.set_ylabel('Twin vs robot difference (%)')
-ax.set_ylim(0, None); ax.grid(axis='y', lw=0.3, alpha=0.5)
-ax.legend(fontsize=6.2, loc='upper right')
-# inset: C1-C4 on a readable scale
-ins = ax.inset_axes([0.30, 0.30, 0.42, 0.40])
-for i, (scan, mk, dx) in enumerate([('run4', 'o', -0.15), ('new', 's', 0), ('run2', '^', 0.15)]):
-    cs = [c for c in COND[1:] if f'{scan}_{c}' in S_]
-    ins.errorbar(np.arange(1, 1 + len(cs)) + dx, [100 * S_[f'{scan}_{c}']['diff'] for c in cs],
-                 yerr=[100 * S_[f'{scan}_{c}']['diff_sd'] for c in cs], marker=mk, ms=3, lw=0.8, capsize=1.5,
-                 color=[C_CAL, C_TWIN, '#16a085'][i], mfc='white' if scan == 'run4' else None)
-ins.axhline(100 * ROBOT_VS_ROBOT[0], color=C_ROBOT, lw=0.8, ls='--')
-ins.set_xticks([1, 2, 3, 4]); ins.set_xticklabels(['C1', 'C2', 'C3', 'C4'], fontsize=5.5)
-ins.tick_params(labelsize=5.5, length=2); ins.set_ylim(4, 8.5); ins.grid(axis='y', lw=0.3, alpha=0.5)
-plt.tight_layout(pad=0.3)
-plt.savefig(os.path.join(FIG, 'fig_ladder.pdf'))
+    xi = np.array([COND.index(c) for c in cs])
+    ax.errorbar(xi + dx, [100 * S_[f'{scan}_{c}']['diff'] for c in cs], yerr=[100 * S_[f'{scan}_{c}']['diff_sd'] for c in cs],
+                marker=mk, ms=4, lw=1, capsize=2, label=LABEL[scan], color=COLS[i], mfc='white' if scan == 'run4' else None)
+    cs1 = [c for c in COND[1:] if f'{scan}_{c}' in S_]
+    xi1 = np.array([COND.index(c) for c in cs1])
+    ins.errorbar(xi1 + dx, [100 * S_[f'{scan}_{c}']['diff'] for c in cs1], yerr=[100 * S_[f'{scan}_{c}']['diff_sd'] for c in cs1],
+                 marker=mk, ms=3.5, lw=0.9, capsize=1.5, color=COLS[i], mfc='white' if scan == 'run4' else None)
+for a in (ax, ins):
+    a.axhspan(0, 100 * ROBOT_VS_ROBOT[0], color=C_ROBOT, alpha=0.10, lw=0)
+    a.grid(axis='y', lw=0.3, alpha=0.5)
+ax.set_xticks(range(len(COND))); ax.set_xticklabels([c.split('_')[0] for c in COND], fontsize=6.5)
+ax.set_ylim(0, None); ax.set_ylabel('Twin vs robot difference (%)')
+ax.set_title('all conditions', fontsize=6.8, pad=3)
+ins.set_xticks(range(1, len(COND))); ins.set_xticklabels([c.split('_')[0] for c in COND[1:]], fontsize=6.5)
+ins.set_ylim(4, 8.5); ins.set_title('C1-C4 enlarged', fontsize=6.8, pad=3)
+ins.text(4.3, 100 * ROBOT_VS_ROBOT[0] - 0.25, 'robot vs robot', color=C_ROBOT, fontsize=5.8, ha='right', va='top')
+fig.legend(*ax.get_legend_handles_labels(), loc='lower center', ncol=3, fontsize=5.8, bbox_to_anchor=(0.5, -0.02),
+           columnspacing=0.8, handlelength=1.6)
+fig.text(0.5, 0.115, 'C0 as assumed  ·  C1 + setup  ·  C2 + speed  ·  C3 + delay  ·  C4 run4 scale', ha='center',
+         fontsize=5.6, color='#555555')
+plt.subplots_adjust(left=0.13, right=0.98, top=0.9, bottom=0.3)
+plt.savefig(os.path.join(FIG, 'first_ladder.pdf'), bbox_inches='tight', pad_inches=0.02)
 
 # ---------------------------------------------------------------- Figure: row offset vs delay
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(3.4, 2.1), gridspec_kw=dict(width_ratios=[1.35, 1]))
@@ -189,7 +193,7 @@ a2.set_xticks([0, 1, 2]); a2.set_xticklabels(['run4\n(cal.)', 'NEW', 'run2'], fo
 a2.set_ylim(a1.get_ylim()); a2.set_yticklabels([]); a2.grid(axis='y', lw=0.3, alpha=0.5)
 a2.legend(fontsize=5.8, loc='lower left')
 plt.tight_layout(pad=0.4, w_pad=0.4)
-plt.savefig(os.path.join(FIG, 'fig_delay.pdf'))
+plt.savefig(os.path.join(FIG, 'first_delay.pdf'), bbox_inches='tight', pad_inches=0.02)
 
 # ---------------------------------------------------------------- Figure: images, evaluation scan NEW
 def show(ax, img, title, xlim=(35, 205)):
@@ -225,7 +229,7 @@ ax[1, 0].text(0.5, 0.5, 'difference\ntwin - robot\nred = twin darker\nblue = rob
 diffmap(ax[1, 1], t0, robot['new']['img'], 'C0: %.0f%%' % (100 * compare(t0, robot['new']['img'])[0]))
 diffmap(ax[1, 2], t3, robot['new']['img'], 'C3: %.0f%%' % (100 * compare(t3, robot['new']['img'])[0]))
 plt.tight_layout(pad=0.2, h_pad=0.3, w_pad=0.2)
-plt.savefig(os.path.join(FIG, 'fig_images.pdf'))
+plt.savefig(os.path.join(FIG, 'first_images.pdf'), bbox_inches='tight', pad_inches=0.02)
 
 # ---------------------------------------------------------------- Figure: setup (geometry fit)
 fig, ax = plt.subplots(1, 3, figsize=(3.4, 1.75))
@@ -236,7 +240,7 @@ for a, scan in zip(ax, ['run4', 'new', 'run2']):
     a.add_patch(plt.Rectangle((g['cx'] - s / 2, g['cy'] - s / 2), s, s, fill=False, ec=C_ROBOT, lw=0.9))
     a.plot(0, 0, '+', color='k', ms=7, mew=1.2)
 plt.tight_layout(pad=0.2, w_pad=0.2)
-plt.savefig(os.path.join(FIG, 'fig_setup.pdf'))
+plt.savefig(os.path.join(FIG, 'first_setup.pdf'), bbox_inches='tight', pad_inches=0.02)
 
 # ---------------------------------------------------------------- numbers for the LaTeX
 def pct(x, nd=1): return f'{100 * x:.{nd}f}'
@@ -262,7 +266,7 @@ for scan, tag in [('run4', 'Cal'), ('new', 'New'), ('run2', 'Rot')]:
 N['RobotRobotDiff'] = pct(ROBOT_VS_ROBOT[0]); N['RobotRobotR'] = f'{ROBOT_VS_ROBOT[1]:.2f}'
 for k, job in [('SigLo', 'run4_sweep_sigma1.5'), ('SigHi', 'run4_sweep_sigma4.5')]:
     N[f'Diff{k}'] = pct(S_[job]['diff']); N[f'Diff{k}SD'] = pct(S_[job]['diff_sd'])
-with open(os.path.join(HERE, '..', 'report', 'report_numbers.tex'), 'w') as fh:
+with open(os.path.join(FIG, 'first_study_numbers.tex'), 'w') as fh:
     fh.write('% Written by analysis/analyse_group.py. Do not edit by hand.\n')
     for k, v in N.items():
         fh.write('\\newcommand{\\N%s}{%s}\n' % (k, v))
