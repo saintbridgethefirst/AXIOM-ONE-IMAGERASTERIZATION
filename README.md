@@ -1,12 +1,45 @@
-# ImageRaster: 3Pi+ raster scan with a live dashboard
+# ImageRaster: a 3Pi+ that scans pictures, with a live dashboard and a digital twin
 
-> **Group report and experiments:** see [`group_report/`](group_report/README.md). It has the robot scans,
-> the digital twin runs, the analysis and the report on how sampling rate, reading delay and the sensor
-> spot shape the image (real robot vs twin), with animations and step-by-step instructions to recreate it.
+The robot scans a printed picture in rows, logging its odometry pose and its five downward
+surface sensors (DN1 to DN5). The StampC3 serves a **web dashboard** over its own WiFi that
+rebuilds the image while the robot scans. A **Processing digital twin** runs the same controller
+over a model of the same sheet, so robot and simulation can be compared scan for scan.
 
-The robot scans a printed image in rows, logging its odometry pose and the five surface
-sensors (DN1 to DN5). The StampC3 serves a web dashboard over its own WiFi that rebuilds the
-image as the robot scans.
+<table>
+<tr>
+<td width="50%" align="center"><img src="group_report/docs/img/robot_scan.gif" width="260" alt="The real robot scanning the shapes sheet"><br>
+<sub><b>The real robot</b> scanning a sheet (6× speed): forward rows, reverse rows, it never turns.</sub></td>
+<td width="50%" align="center"><img src="group_report/docs/img/robot_dashboard.gif" width="260" alt="The robot scanning while the dashboard rebuilds the image"><br>
+<sub><b>Robot and dashboard together</b> (real time): the image is rebuilt live over WiFi.</sub></td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="group_report/docs/img/scan_build.gif" width="640" alt="Real robot and digital twin rebuilding the same picture row by row">
+  <br><sub>A real scan (left) and the digital twin's scan of the same sheet (right), row by row.
+  <a href="group_report/docs/video/robot_scan.mp4">Full video (57 s, no sound)</a>.</sub>
+</p>
+
+**Contents:**
+[How it works](#how-it-works) ·
+[Quick start](#quick-start) ·
+[Set up and upload](#set-up-and-upload) ·
+[Run a scan](#run-a-scan) ·
+[Experiment variables](#things-the-dashboard-lets-you-vary-good-experiment-variables) ·
+[Troubleshooting](#if-something-looks-wrong) ·
+[Bigger scans](#scanning-a-bigger-area) ·
+[Digital twin](#digital-twin) ·
+[Compare with your template](#compare-the-scan-with-your-template) ·
+[Group report](#group-report-real-robot-vs-digital-twin) ·
+[History](#project-history)
+
+---
+
+## How it works
+
+### The path: back and forth, no turns
+
+<p align="center"><img src="group_report/docs/img/setup.png" width="600" alt="Top view of the robot on the printed sheet"></p>
 
 **Back and forth (default, sharper).** The robot never turns. It drives row 0 forwards, row 1 in
 reverse, and so on, always facing the same way. It steers gently onto the next row line during
@@ -23,17 +56,73 @@ a short run-in past each end of the image:
 Turning on the spot makes the wheels slip, which spaced our rows 5–32 mm apart instead of 14 mm,
 so we switched to back and forth for imaging. Keep U-turns as a comparison for your report.
 
+### The system
+
+```mermaid
+flowchart LR
+    subgraph ROBOT[3Pi+ robot]
+      P[3Pi+ base<br/>motors, encoders,<br/>DN1-DN5 sensors] <-->|I2C| S[StampC3<br/>raster controller<br/>100 Hz, scan log]
+    end
+    S -->|WiFi :8080| D[Web dashboard<br/>live rebuild, settings,<br/>Download CSV, template compare]
+    S -->|WiFi :80<br/>14-column telemetry| T[Digital twin<br/>Processing]
+    D -->|scan CSV| T
+    D -->|scan CSV| A[Analysis<br/>group_report/analysis]
+    T -->|twin CSV| A
+```
+
+### The controller (same on the robot and in the twin)
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> WAITING
+    WAITING --> SETTLING: start (button / dashboard)
+    SETTLING --> MARGIN: after 1 s
+    MARGIN --> SCANNING_ROW: x enters the image
+    SCANNING_ROW --> MARGIN: x leaves the image
+    MARGIN --> SETTLING_ROW: 50 mm past the row end<br/>next row, reverse direction
+    SETTLING_ROW --> MARGIN: after 300 ms
+    SCANNING_ROW --> FINISHED: last row done
+    SCANNING_ROW --> STOPPED: a row took > 10 s
+```
+
+Each sample (`t, x, y, θ, DN1–DN5, state, row`) is logged every **Δt**: 10, 20 (default), 40 or 80 ms,
+set in the dashboard. The dashboard rebuilds the image by placing each reading at the sensor's
+position from odometry.
+
+---
+
+## Quick start
+
+```sh
+# 1. flash (folder must be called ImageRaster; set your WiFi name in ImageRaster.ino first)
+arduino-cli compile --upload -p /dev/cu.usbserial-XXXX \
+  --fqbn m5stack:esp32:m5stack_stamp_c3:CDCOnBoot=default,UploadSpeed=115200 .
+```
+
+2. Join the robot's WiFi and open **http://192.168.4.1:8080** (port 80 is raw telemetry, not the page).
+3. Print a sheet at 100 % (`DigitalTwin/test_sheet_A3.pdf`, or make one from any picture with
+   `tools/make_sheet.py`), put the wheel-axle centre on the cross, press **Start scan**.
+4. Press **Download CSV** when it finishes. Load it into the twin with **L** to compare.
+
+<p align="center"><img src="group_report/docs/img/dashboard_compare.jpg" width="620" alt="The dashboard comparing a scan with the template"><br>
+<sub>The dashboard comparing a real scan with the printed template.</sub></p>
+
+---
+
 ## What changed from the template
 
 | File | Status |
 |---|---|
 | `ImageRaster.ino` | Template `.ino` plus the dashboard. **Change the WiFi name here.** |
-| `Controller.h / .cpp` | Line follower replaced by the raster state machine. Same public shape (`update()`, `setSignal()`, `odometry`). The 14-column Serial/TCP telemetry is unchanged, so the Digital Twin still reads it. |
+| `Controller.h / .cpp` | Line follower replaced by the raster state machine. Same public shape (`update()`, `setSignal()`, `odometry`). The 14-column Serial/TCP telemetry is unchanged, so the Digital Twin still reads it. The scan log period is a setting (`log_interval_ms`). |
 | `ScanLog.h / .cpp` | New: ring buffer of the current run (up to 5000 samples, reserved before WiFi starts). The dashboard downloads it while the robot scans, so scans can be longer. |
 | `WebDashboard.h / .cpp` | New: web server on port **8080** (port 80 stays the template's telemetry). |
 | `dashboard_html.h` | Generated from `dashboard/dashboard.html`. Do not edit by hand. |
 | `dashboard/` | Dashboard source and `make_header.py`. The Arduino IDE ignores this folder. |
 | `DigitalTwin/` | The Processing Digital Twin of this scan (see below). The Arduino IDE ignores it. |
+| `tools/` | `make_sheet.py` (any picture → print sheet + twin surface), `make_test_sheet.py`, `sensor_layout_check.py`. |
+| `group_report/` | Scans, twin runs, analysis and the group report (see below). |
 | Everything else | Unchanged files from the SEMTM0043 StampC3 template ([paulodowd/RoboticsScienceAndSystems](https://github.com/paulodowd/RoboticsScienceAndSystems)). |
 
 ## Set up and upload
@@ -45,7 +134,7 @@ so we switched to back and forth for imaging. Keep U-turns as a comparison for y
    Set **USB CDC On Boot: Disabled** (the StampC3 talks over a USB-serial chip). Upload speed 115200 on macOS.
 5. Switch the robot on, then upload. The Serial Monitor (115200) prints the dashboard address.
 
-This compiles cleanly (about 85% of flash).
+This compiles cleanly (about 88% of flash).
 
 ## Before the first scan
 
@@ -69,7 +158,9 @@ This compiles cleanly (about 85% of flash).
 ## Run a scan
 
 1. Join the robot's WiFi on a laptop or phone and open **http://192.168.4.1:8080**.
-2. Press **Start scan** (or the StampC3 button). The robot waits 1 s, then scans.
+   Turn off auto-join for other networks: the robot's WiFi has no internet and laptops tend to leave it.
+2. Press **Start scan** (or the StampC3 button: the black module with the LED, not the ON/OFF
+   button). The robot waits 1 s, then scans.
 3. **Stop** (or the StampC3 button again) stops the robot at any time.
 4. Press **Download CSV** after each run. This is your raw data for the submission.
 
@@ -78,10 +169,16 @@ When it is not connected to a robot it shows a simulated scan so you can explore
 
 ## Things the dashboard lets you vary (good experiment variables)
 
+<p align="center"><img src="group_report/docs/img/sampling.gif" width="560" alt="Robot and twin images at four sampling rates"><br>
+<sub>Sampling rate as a variable: the same picture logged every 10, 20, 40 and 80 ms (robot left, twin right).</sub></p>
+
 - **Path**: back and forth vs U-turns. Compare the *Row gaps* readout and the image: same sensors,
   different pose error.
 - **Row pitch** (path spacing): gaps, overlap or even interleaving between rows.
-- **Scan PWM**: speed against image sharpness (motor lag, sensor timing).
+- **Scan PWM**: speed against image sharpness (motor lag, sensor timing). Measured: about 77 mm/s
+  at 30 PWM and 114 mm/s at 40 PWM.
+- **Sampling** (*Log every* 10/20/40/80 ms): how often a sample is logged. Up to 40 ms the image
+  hardly changes (the sensor spot sets the sharpness); at 80 ms the rows break into dots.
 - **Brightness scaling**: *each sensor to its own range* vs *one shared range*. The shared range
   shows stripes where sensors differ in offset and gain (your reflectance characterisation).
 - **Sensor footprint**: how wide each reading is spread when the image is rebuilt.
@@ -107,11 +204,16 @@ When it is not connected to a robot it shows a simulated scan so you can explore
 | "Row timed out" | Scan PWM too low to move the robot. |
 | Shapes smeared into horizontal stripes | The sensor position table doesn't match the robot. |
 | Rows shifted against each other | Wheel radius / separation not calibrated, or the sensor positions are wrong. |
+| Shape edges look comb-like (forward and reverse rows offset) | The robot's ~16 ms reading delay: edges shift by about 2 × speed × delay (2.6 mm at 30 PWM). *Auto-calibrate* fits it. |
 | The image is mirrored or stretched | Sensor positions are wrong, or *Next row is on* is the wrong side. |
 | "...samples were overwritten" | The scan was bigger than the robot's memory and the page wasn't downloading (closed, or the laptop left the robot's WiFi). Keep the page open for big scans. |
-| The page does not load | Check you are on the robot's WiFi and include `:8080` in the address. |
+| The page does not load, or "No reply from the robot" | Check you are on the robot's WiFi (laptops switch back to networks with internet) and include `:8080` in the address. |
+| The button does nothing | Use the StampC3's own button (the black module), not ON/OFF; check the batteries' direction. |
 
 ## Scanning a bigger area
+
+<details>
+<summary>Settings for A4/A3 and what to know for long scans</summary>
 
 The scan area is set entirely from **Scan settings**, with no code changes:
 
@@ -120,9 +222,9 @@ The scan area is set entirely from **Scan settings**, with no code changes:
   So **Rows** = (height − 18) / pitch + 1.
 - The estimate under the pattern settings shows the time and the number of samples.
 
-| Template (area scanned) | Row length | Pitch | Rows | Time at ~58 mm/s |
+| Template (area scanned) | Row length | Pitch | Rows | Time at ~58 mm/s (our robot later measured ~77 mm/s at 30 PWM, so expect less) |
 |---|---|---|---|---|
-| Your current sheet (~160 × 130 mm) | 160 | 7 | 17 | ~1.5 min |
+| Your current sheet (~160 × 130 mm) | 160 | 7 | 17 | ~1.5 min (measured: 67 s) |
 | Full A4 page (~200 × 270 mm) | 200 | 7 | 37 | ~3.5 min |
 | Full A4, faster | 200 | 13.5 | 19 | ~1.8 min |
 | A3 landscape (~400 × 280 mm) | 400 | 13.5 | 20 | ~3 min |
@@ -130,8 +232,8 @@ The scan area is set entirely from **Scan settings**, with no code changes:
 Things to know for big scans:
 
 - **Keep the dashboard open on the robot's WiFi until the scan ends.** The robot only holds
-  about 4000 samples (about 80 s) and the page downloads them as it goes. If the page is closed,
-  the oldest samples are overwritten and the page says how many were lost.
+  about 4000 samples (about 80 s at 50 Hz) and the page downloads them as it goes. If the page is
+  closed, the oldest samples are overwritten and the page says how many were lost.
 - **Table space.** The robot drives the run-in (50 mm) plus its own radius (~50 mm) past both
   ends of every row, so leave ~10 cm of flat table on both sides of the template. Leave ~6 cm
   beyond the first and last rows.
@@ -143,6 +245,7 @@ Things to know for big scans:
     left by (1 − e × separation / D²).
 - **Paper.** Tape all corners flat. A curled sheet changes the sensor height and the readings.
   Fresh batteries help the robot keep a steady speed on long runs.
+</details>
 
 ## Digital Twin
 
@@ -153,6 +256,14 @@ mode that runs the twin alongside the real robot and compares the two rebuilt im
 `tools/make_sheet.py` turns any picture into a matching print sheet + twin surface, and tells
 you the dashboard settings (Rows, Row length) that cover it.
 See [DigitalTwin/README.md](DigitalTwin/README.md).
+
+| Key | Does | Key | Does |
+|---|---|---|---|
+| S / X | start / stop a twin scan | L | load a robot scan (dashboard CSV) |
+| N | 10 repeats (fast) | A | fit the sheet's size and position to that scan |
+| F | fast-forward | O | overlay robot/twin rebuild on the sheet |
+| P | nominal / calibrated model | C | copy settings from the robot (on its WiFi) |
+| M | sandbox / live comparison | I / E | load / re-crop your own picture as the sheet |
 
 The firmware's telemetry *signal* column (column 14) is 1 only while a scan runs, so the twin can
 start and end with each robot scan.
@@ -191,3 +302,41 @@ The template is remembered by this browser.
 ## Editing the dashboard
 
 Edit `dashboard/dashboard.html`, then run `python3 dashboard/make_header.py` and upload again.
+
+---
+
+## Group report: real robot vs digital twin
+
+[`group_report/`](group_report/README.md) holds our experiments: 15 robot scans, about 390 twin runs,
+the analysis that makes every figure, and the report. It explains how sampling rate, a ~16 ms reading
+delay and the sensor spot shape the image, and how close the twin gets, with step-by-step
+instructions to repeat it.
+
+<table>
+<tr>
+<td width="50%"><img src="group_report/docs/img/fig_limit.png" alt="Twin vs robot similarity"><br>
+<sub>The twin matches the robot at 92–93 %, including speeds it was never tuned on; the robot
+matches itself at 95–97 %.</sub></td>
+<td width="50%"><img src="group_report/docs/img/fig_step.png" alt="Edge step response"><br>
+<sub>A black/white edge as a step response: the robot reads about 20 ms late and rises more slowly
+than the twin (wider sensor spot).</sub></td>
+</tr>
+</table>
+
+## Project history
+
+```mermaid
+timeline
+    title ImageRaster
+    4 Nov : raster firmware and live dashboard : streamed scan log : digital twin with the same controller
+    5 Nov : any picture as a sheet (make_sheet.py) : dashboard template compare : twin loads real scans
+    28 Nov : twin fixed for Retina Macs (5x faster, correct sheet size)
+    29 Nov : sheet fitting in the twin : sampling rate as a setting : 12 sampling-rate scans
+    30 Nov : group report evidence, README with video and animations
+```
+
+Pull requests: [#1](https://github.com/saintbridgethefirst/IMAGERASTER/pull/1) twin speed and
+picture loading · [#2](https://github.com/saintbridgethefirst/IMAGERASTER/pull/2) dashboard
+characters · [#3](https://github.com/saintbridgethefirst/IMAGERASTER/pull/3) fit sheet to scan ·
+[#4](https://github.com/saintbridgethefirst/IMAGERASTER/pull/4) sampling-rate setting ·
+[#5](https://github.com/saintbridgethefirst/IMAGERASTER/pull/5) group report evidence.
