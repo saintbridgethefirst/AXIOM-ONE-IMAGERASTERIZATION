@@ -422,7 +422,7 @@ put('BandRobot', f"{np.median([robot[k]['band'] for k in robot]):.1f}")
 put('BandRobotLo', f"{min(robot[k]['band'] for k in robot):.0f}"); put('BandRobotHi', f"{max(robot[k]['band'] for k in robot):.0f}")
 put('BandTwin', f"{np.median([R[k]['twin_band_mm'] for k in R]):.1f}")
 put('BandTwinLo', f"{min(R[k]['twin_band_mm'] for k in R):.0f}"); put('BandTwinHi', f"{max(R[k]['twin_band_mm'] for k in R):.0f}")
-put('BandRatio', f"{100 * (np.median([robot[k]['band'] for k in robot]) / np.median([R[k]['twin_band_mm'] for k in R]) - 1):.0f}")
+put('BandRatio', f"{100 * (1 - np.median([R[k]['twin_band_mm'] for k in R]) / np.median([robot[k]['band'] for k in robot])):.0f}")   # twin narrower by
 x_, y_ = binned_esf(np.vstack([robot[k]['E'] for k in robot]))
 put('TailRobot', f"{100 * np.nanmean(np.r_[y_[:3], 1 - y_[-3:]]):.0f}")
 x_, y_ = binned_esf(np.vstack([edge_samples(r['S'], GEOM[k]) for k in robot for r in twin[k + '_delay']]))
