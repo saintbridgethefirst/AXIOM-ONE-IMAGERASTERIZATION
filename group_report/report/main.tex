@@ -113,7 +113,7 @@ calibrated on an earlier scan, \emph{before} this study; no scan here was
 used for fitting except to locate the printed sheet (scale and position).
 
 \section{Results}
-\PaperFigure[45mm]{figures/fig_bode.pdf}{}{}
+\PaperFigure[56mm]{figures/fig_bode.pdf}{}{}
   {Spatial frequency response of the edge (Bode-style, 30\,PWM), measured
    from all readings within 15\,mm of an edge. Solid: robot at each sampling
    period; dashed: twin. Dotted: the loss that sampling alone would cause at
@@ -130,7 +130,7 @@ the edge). The twin's edge is sharper: \NBandTwin\,mm, 3\,dB at
 \NFthreeTwin\,cycles/mm. The robot's edge also has long tails: \NTailRobot\pct\
 of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
 
-\PaperFigure[37mm]{figures/fig_images.pdf}{}{}
+\PaperFigure[44mm]{figures/fig_images.pdf}{}{}
   {Reference picture, twin and robot images and their difference (red: twin
    darker) at 10\,ms and 80\,ms sampling, 30\,PWM. Percentages: similarity.}
   {fig:images}
@@ -141,7 +141,7 @@ images break into dots along the rows in both systems
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
-\PaperFigure[50mm]{figures/fig_step.pdf}{}{}
+\PaperFigure[52mm]{figures/fig_step.pdf}{}{}
   {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
    s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
    against an ideal step, a step delayed by the twin's 20\,ms and first-order
@@ -159,7 +159,7 @@ forward/reverse offset was \NShiftThirty\,mm at \NSpeedThirty\,mm\,s$^{-1}$
 and \NShiftForty\,mm at \NSpeedForty\,mm\,s$^{-1}$, a reading
 delay of \NTauForty--\NTauThirty\,ms at both speeds.
 
-\PaperFigure[42mm]{figures/fig_limit.pdf}{}{}
+\PaperFigure[46mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
    adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
    against the robot's similarity to its own repeat (aligned on the sheet).}
@@ -170,7 +170,7 @@ delay of \NTauForty--\NTauThirty\,ms at both speeds.
 unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
 (Fig.~\ref{fig:limit}). Adding the delay moved $S$ by less than one point.
 
-\PaperFigure[38mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[42mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -224,7 +224,6 @@ the robot's timing and its unseen faster scans, reaching 92--93\pct\
 similarity, but its sharper, tail-free edge keeps it below the robot's 95--97\pct\
 repeatability.
 
-\newpage
 \section*{Evidence and sources}
 {\small\raggedright
 \textbf{Robot data:} \texttt{data/sampling\_scans/}\allowbreak\texttt{pwm\{30,40\}\_}\allowbreak\texttt{log\{10,20,40,80\}ms\_}\allowbreak\texttt{rep\{1,2\}.csv}

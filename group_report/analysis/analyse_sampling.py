@@ -230,7 +230,7 @@ def mtf_from_esf(E, dx=0.5, half=15, pad=2048):
     return np.fft.rfftfreq(pad, dx), F
 
 
-fig, ax = plt.subplots(figsize=(COLW, 2.45))
+fig, ax = plt.subplots(figsize=(COLW, 2.9))
 db = lambda x: 20 * np.log10(np.maximum(np.abs(x), 1e-5))
 v30 = np.mean([robot[k]['v'] for k in robot if robot[k]['pwm'] == 30])
 FMAX = 0.09     # beyond this the +-15 mm edge window is too short to measure
@@ -257,7 +257,7 @@ from matplotlib.lines import Line2D
 h, l = ax.get_legend_handles_labels()
 h += [Line2D([], [], color='k', lw=0.8, ls=(0, (1, 1.5)))]
 l += ['sampling alone (sinc), same colours']
-ax.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, -0.24), fontsize=5.4, ncol=3, columnspacing=0.8, handlelength=1.8)
+ax.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, -0.17), fontsize=5.4, ncol=3, columnspacing=0.8, handlelength=1.8)
 save('fig_bode')
 
 # ---- Fig I: reference | twin | robot | twin - robot, at 10 ms and 80 ms (30 PWM, rep 1)
@@ -276,7 +276,7 @@ def median_run(job, scan):
     return twin[job][int(np.argsort(sims)[len(sims) // 2])]['img']
 
 
-fig, axs = plt.subplots(2, 4, figsize=(COLW, 1.95))
+fig, axs = plt.subplots(2, 4, figsize=(COLW, 2.2))
 for row, ms in enumerate((10, 80)):
     k = f'pwm30_log{ms:02d}ms_rep1'
     t = median_run(k + '_delay', k); r_ = robot[k]['img']
@@ -337,7 +337,7 @@ tx_d, ty_d = twin_step('_delay'); tx_b, ty_b = twin_step('_base')
 SR, ST, SB = step_metrics(tb, yb), step_metrics(tx_d, ty_d), step_metrics(tx_b, ty_b)
 L_fit, T_fit = SR['t50'], SR['rise'] / 2.2
 t_settle = SR['settle']
-fig, ax = plt.subplots(figsize=(COLW, 2.45))
+fig, ax = plt.subplots(figsize=(COLW, 2.75))
 tt = np.linspace(-160, 260, 800)
 tau = CAL['delay_ms']
 ax.plot(tt, (tt >= 0).astype(float), color=IDEAL, lw=1.5, label='ideal unit step')
@@ -353,11 +353,11 @@ ax.axvline(t_settle, color='#d1495b', lw=0.7, ls='--')
 ax.text(t_settle - 4, 1.04, f'robot 95% at {t_settle:.0f} ms', fontsize=5.6, color='#d1495b', ha='right')
 ax.set_xlabel('Time from reaching the edge (ms)'); ax.set_ylabel('Normalised darkness')
 ax.set_xlim(-160, 260); ax.set_ylim(-0.05, 1.1)
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=5.4, columnspacing=1.0, handlelength=1.8)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=5.4, columnspacing=1.0, handlelength=1.8)
 save('fig_step')
 
 # ---- Fig L: similarity to the robot: twin before/after update, vs robot repeatability and 95 % target
-fig, ax = plt.subplots(figsize=(COLW, 2.05))
+fig, ax = plt.subplots(figsize=(COLW, 2.6))
 x = np.arange(len(RATES))
 for key, lab, col, mk, ls in [('twin_base_sim', 'twin as first calibrated', '#9aa3ad', 'o', '--'),
                               ('twin_delay_sim', 'twin + 20 ms delay', TWIN, 's', '-')]:
@@ -370,7 +370,7 @@ ax.axhline(95, color='#d1495b', lw=0.9, ls='--'); ax.text(-0.15, 94.85, 'stop: 9
 ax.set_xticks(x); ax.set_xticklabels([f'{ms} ms\n({1000 / ms:g} Hz)' for ms in RATES])
 ax.set_xlabel('Sampling period (robot and twin set alike)'); ax.set_ylabel('Similarity to robot scan (%)')
 ax.set_ylim(90.3, 97.6)
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.3), fontsize=5.4, ncol=2, columnspacing=0.8, handlelength=1.8)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), fontsize=5.4, ncol=2, columnspacing=0.8, handlelength=1.8)
 save('fig_limit')
 
 # ---- Fig V: vary one twin aspect at a time against the 20 ms reference scan
@@ -385,7 +385,7 @@ VARY['delay'] = [(d, *sim_job(j)) for d, j in [(0, 'sweep_delay0'), (10, 'sweep_
 VARY['sigma'] = [(s, *sim_job(j)) for s, j in [(1.5, 'sweep_sigma1.5'), (2.0, 'sweep_sigma2.0'), (3.0, 'sweep_log20'), (4.0, 'sweep_sigma4.0')] if j in twin]
 VARY['sigma'] += [(s_, *sim_job(j)) for s_, j in [(5.0, 'sweep_sigma5.0'), (6.0, 'sweep_sigma6.0')] if j in twin]
 json.dump(VARY, open(os.path.join(RES, 'sampling_vary.json'), 'w'), indent=1)
-fig, ax = plt.subplots(figsize=(COLW, 1.75))
+fig, ax = plt.subplots(figsize=(COLW, 2.2))
 names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor spot $\\sigma$', 'mm')]
 for i, (key, lab, unit) in enumerate(names):
     vals = VARY[key]; ms_ = [v[1] for v in vals]
