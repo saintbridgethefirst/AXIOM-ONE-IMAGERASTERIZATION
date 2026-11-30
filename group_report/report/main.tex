@@ -1,0 +1,262 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{lmodern}
+\usepackage{cw2026-paper}
+
+\newcommand{\PaperTitle}{Does sampling rate set the black-to-white transition? A raster-scanning robot and its digital twin}
+
+% Seven-digit student numbers only (keep any leading zero). No names.
+\newcommand{\StudentNumbers}{[7-digit student ID]\quad
+  [7-digit student ID]\quad [7-digit student ID]\quad [7-digit student ID]}
+
+% Every number below is written by the analysis (report_numbers.tex).
+\input{report_numbers.tex}
+\newcommand{\pct}{\,\%}
+
+\begin{document}
+\PaperTitleBlock
+
+\begin{multicols*}{2}
+\raggedcolumns
+
+\section{Introduction}
+Our digital twin system rebuilds a printed picture by raster scanning: the
+robot drives parallel rows over the sheet, logs its downward reflectance
+sensors with its odometry pose, and places each reading on an image grid.
+The twin runs the same controller and rebuild over a model of the sheet, so
+both systems produce an image of the same picture that can be compared cell
+by cell.
+
+Raster scanning a surface is a coverage problem; back-and-forth
+(boustrophedon) rows are the standard solution because they cover a
+rectangle without gaps or turns~[1,\,2]. The image is then limited where black
+meets white: a sensor with a finite spot and a discrete sampling interval
+turns a sharp edge into a gradual \emph{transition band}. Sampling theory sets
+the spacing needed to resolve a given detail~[3]; the band itself is measured
+as an edge-spread or modulation transfer function~[4], for example with the
+slanted-edge method~[5]. It can be narrowed after the scan by deconvolution
+such as Richardson--Lucy~[6,\,7], or by combining several offset passes
+(super-resolution)~[8]. A twin is useful here only if it predicts the band
+that the real robot produces~[9].
+
+\textbf{Question.} How does the sampling rate affect the width of the
+black-to-white transition band in the robot's image, and how closely does
+the digital twin reproduce it? We predicted that a lower rate (wider spacing
+between samples) widens the band, and that the twin, sampling at the same
+rate, would match the robot to within 5\pct.
+
+\section{Implementation}
+\PaperFigure[73mm]{figures/fig_impl.pdf}{}{}
+  {Top: controller state machine (boxes are modes, logged with every sample;
+   arrows are the conditions that change mode; dir $=\pm1$ is the drive
+   direction, $x$ comes from odometry). Odd rows are driven in reverse, so the
+   robot never turns. Bottom: data flow. The robot and the twin pass a sheet
+   through a sensor spot, a reading delay and sampling every $\Delta t$ into
+   the same rebuild; the two images and their edges are then compared.}
+  {fig:impl}
+
+Only three elements of the system shape the transition band
+(Fig.~\ref{fig:impl}): the sensor spot, the delay between a reading and the
+pose it is logged with, and the sampling period $\Delta t$. The robot's
+sampling period is a scan setting (10--80\,ms, a whole number of 10\,ms
+control cycles); the twin has the same setting and also exposes its spot
+size $\sigma$ and delay $\tau$.
+
+\section{Experimental method}
+\subsection*{Operating point}
+\PaperFigure[41mm]{figures/fig_pwm.pdf}{}{}
+  {Choosing the scan PWM. Twin sweep (lines, $n=3$ each) and robot scans
+   (markers): scan time falls with PWM, while the offset between edges seen
+   on forward and reverse rows grows with speed. Shaded: the PWM values
+   tested on the robot.}
+  {fig:pwm}
+
+Figure~\ref{fig:pwm} sets the speed. Doubling PWM from 30 to 60 halves the
+scan (\NPwmTThirty\ to \NPwmTSixty\,s) but widens the forward/reverse edge
+offset from \NPwmCThirty\ to \NPwmCSixty\,mm, the size of a row step. We used
+30\,PWM and kept 40\,PWM as an unseen condition for the twin. Seventeen rows
+at 7\,mm (112\,mm) cover the 110\,mm picture area; the sensors' 54\,mm span means
+every point is seen by several rows.
+
+\subsection*{Variables, metrics and procedure}
+\begin{minipage}{\linewidth}
+\captionof{table}{Variables and values. Robot: 2 scans per period at 30\,PWM,
+1 at 40\,PWM (\NNScans\ scans); twin: $n=\NNTwin$ per condition.}
+\label{tab:variables}
+\small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+& \textbf{Variable} & \textbf{Values} \\
+\midrule
+IV & sampling period $\Delta t$ & 10, 20, 40, 80\,ms (robot and twin) \\
+IV & scan PWM & 30; 40 (unseen by the twin) \\
+IV & twin delay $\tau$ / spot $\sigma$ & 0--30\,ms / 1.5--6\,mm \\
+DV & similarity $S$ & \% (twin vs robot image) \\
+DV & transition band & mm (10--90\,\% edge width) \\
+DV & edge response & ms (50\,\%, rise, settling) \\
+CV & rows, length, pitch & 17, 160\,mm, 7\,mm \\
+CV & sheet, start, path & one print, axle on cross, back and forth \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\vspace{3pt}
+$S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$ over 1\,mm cells both
+images cover, with darkness $d\in[0,1]$. The band comes from every reading
+within 15\,mm of the square's two vertical edges, folded into one
+white-to-black step and fitted with a Gaussian edge of width $\sigma$
+(band $=2.56\sigma$). The robot was placed with its axle on the printed cross
+and each scan's log downloaded; periods were run in the order 10, 20, 40,
+80\,ms, then repeated. The twin's motor gain and its 20\,ms delay were
+calibrated on an earlier scan, \emph{before} this study; no scan here was
+used for fitting except to locate the printed sheet (scale and position).
+
+\section{Results}
+\PaperFigure[45mm]{figures/fig_bode.pdf}{}{}
+  {Spatial frequency response of the edge (Bode-style, 30\,PWM). Solid:
+   Gaussian edge fitted to the robot for each sampling period; points: the
+   robot's measured response where it is reliable. Dashed: the twin. Dotted:
+   the loss that sampling alone would cause at each period.}
+  {fig:bode}
+
+\textbf{The band does not depend on sampling rate.} The robot's edge has
+$\sigma=\NSigmaRobot\pm\NSigmaRobotSD$\,mm at every period and both speeds,
+a band of about \NBandRobot\,mm (Fig.~\ref{fig:bode}). Its response is
+3\,dB down by 0.025\,cycles/mm, well before sampling alone would matter
+(0.07\,cycles/mm at 80\,ms, above 0.14 for 40\,ms or less). The twin's edge
+is sharper: $\sigma=\NSigmaTwin$\,mm, a band of \NBandTwin\,mm.
+
+\PaperFigure[37mm]{figures/fig_images.pdf}{}{}
+  {Reference picture, twin and robot images and their difference (red: twin
+   darker) at 10\,ms and 80\,ms sampling, 30\,PWM. Percentages: similarity.}
+  {fig:images}
+
+At 80\,ms, the gap between samples (6\,mm) exceeds the band and the
+images break into dots along the rows in both systems
+(Fig.~\ref{fig:images}); the twin still reaches 92\pct\ similarity. In every
+image the twin is darker in a rim round each shape, which is the narrower
+twin band.
+
+\PaperFigure[50mm]{figures/fig_step.pdf}{}{}
+  {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
+   s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
+   against an ideal step, a step delayed by the twin's 20\,ms and first-order
+   responses after that delay.}
+  {fig:step}
+
+\textbf{Delay, rise and settling.} Read as a step response
+(Fig.~\ref{fig:step}), the robot reaches 50\pct\ \NStepRobotHalf\,ms after
+the edge; the twin with its 20\,ms delay reaches it at \NStepTwinHalf\,ms
+and without it at \NStepTwinBaseHalf\,ms. The robot rises more slowly
+(10--90\,\% rise time \NStepRobotRise\ vs \NStepTwinRise\,ms) and reaches 95\pct\ later
+(\NStepRobotSettle\ vs \NStepTwinSettle\,ms after the edge), the time-domain view of
+its wider spot. The delay is a reading delay, not slack in the drive: the
+forward/reverse offset was \NShiftThirty\,mm at \NSpeedThirty\,mm\,s$^{-1}$
+and \NShiftForty\,mm at \NSpeedForty\,mm\,s$^{-1}$, a reading
+delay of \NTauForty--\NTauThirty\,ms at both speeds.
+
+\PaperFigure[42mm]{figures/fig_limit.pdf}{}{}
+  {Similarity between twin and robot at each sampling period, before and after
+   adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
+   against the robot's similarity to its own repeat (aligned on the sheet).}
+  {fig:limit}
+
+\textbf{How close the twin gets.} The twin reaches
+\NUpdEZ--\NUpdOZ\pct\ at 30\,PWM and \NUpdFortyEZ--\NUpdFortyOZ\pct\ at the
+unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
+(Fig.~\ref{fig:limit}). Adding the delay moved $S$ by less than one point.
+
+\PaperFigure[38mm]{figures/fig_vary.pdf}{}{}
+  {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
+   each; labels: lowest and highest values tested). Red: range of $S$.}
+  {fig:vary}
+
+\textbf{Varying the twin.} We then tried to close the gap by changing one twin
+setting at a time (Fig.~\ref{fig:vary}). Slowing the twin's sampling to match
+the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
+\NVarylogEZ\pct), the delay by 0.3; only the spot mattered, from
+\NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
+
+\section{Discussion and conclusion}
+\subsection*{Interpretation}
+The prediction was wrong for the range we use. Between 10 and 40\,ms the
+transition band is set by the sensor's spot, about \NBandRobot\,mm wide,
+and sampling plays no measurable part because samples are 0.8--3\,mm apart.
+Sampling matters only when the spacing exceeds the band, as at 80\,ms, and
+then it does not widen the edge: it breaks the image into dots (aliasing).
+Any period up to 40\,ms is therefore equivalent for this robot; a faster rate
+only adds data.
+
+The twin works as expected in time and speed: it predicted the 40\,PWM scans,
+which it was never tuned on, nearly as well as the 30\,PWM ones, and its 20\,ms
+delay reproduces the robot's edge timing. It does not work as expected in
+blur. Its 3\,mm spot is too small against the robot's \NSigmaRobot\,mm, which
+explains the dark rims and is the largest single difference. Even a 6\,mm spot
+leaves the twin near 94\pct, below both the 95\pct\ target and the robot's
+own repeatability, so something not modelled remains. Likely candidates are
+the five sensors' different gains and offsets (white readings differ by
+almost a factor of two between channels), a non-linear response to grey,
+and small odometry errors between rows; we have not separated them.
+
+\subsection*{Limits and next experiment}
+We stopped optimising here because the remaining changes were inside the
+twin's own run-to-run spread ($\pm$0.5 points) while the target lay 1--3
+points beyond the best setting. The robot data are small (2 scans per
+period, 1 at 40\,PWM, one picture), and the band is measured on the square's
+edges only, so the 0.4\,mm spread in $\sigma$ is the precision of this
+estimate. The sheet also appears at \NGeomScale\ of its printed size in every
+scan; whether the print or the wheel-size assumption causes this needs a
+ruler. Next, we would scan a single straight edge very slowly, so that spot
+and sampling separate cleanly, and measure each sensor on plain white and
+black. Fitting the twin's per-sensor response to that, then retesting at
+40\,PWM, would show whether the last 3--4 points are the sensors.
+
+\subsection*{Conclusion}
+For sampling periods up to 40\,ms the black-to-white band
+(\NBandRobot\,mm) is fixed by the sensor spot, not the sampling rate; at
+80\,ms sampling causes aliasing instead of blur. The digital twin predicts
+the robot's timing and its unseen faster scans, reaching 92--93\pct\
+similarity, but its smaller spot keeps it below the robot's 95--97\pct\
+repeatability.
+
+\newpage
+\section*{Evidence and sources}
+{\small\raggedright
+\textbf{Robot data:} \texttt{data/sampling\_scans/pwm\{30,40\}\_log\{10,20,40,80\}ms\_rep\{1,2\}.csv}
+(dashboard downloads; \texttt{.png} dashboard images). \textbf{Twin data:}
+\texttt{analysis/twin\_runs\_sampling/<condition>/rep*.csv}.
+\textbf{Results:} \texttt{analysis/results/sampling\_summary.csv},
+\texttt{sampling\_vary.json}, \texttt{geometry\_sampling.json};
+calibration (earlier scan) \texttt{calibration.json}. \textbf{Code:} firmware
+\texttt{Controller.cpp} (state machine, \texttt{log\_interval\_ms}),
+\texttt{WebDashboard.cpp}, \texttt{dashboard/dashboard.html}; twin
+\texttt{DigitalTwin/} (\texttt{Controller.pde}, \texttt{ModelParameters.pde});
+batch \texttt{analysis/twin\_batch/Batch.pde} with
+\texttt{make\_jobs\_sampling.py}; analysis and figures \texttt{rebuild.py},
+\texttt{measure.py}, \texttt{edge.py}, \texttt{analyse\_sampling.py},
+\texttt{make\_diagram.py}. Repository: github.com/saintbridgethefirst/IMAGERASTER.\par}
+
+\section*{References}
+{\footnotesize
+[1] H.~Choset, ``Coverage for robotics -- a survey of recent results,''
+\emph{Ann.\ Math.\ Artif.\ Intell.} 31, 113--126, 2001.\\
+{}[2] E.~Galceran and M.~Carreras, ``A survey on coverage path planning for
+robotics,'' \emph{Robot.\ Auton.\ Syst.} 61(12), 1258--1276, 2013.\\
+{}[3] C.~E.~Shannon, ``Communication in the presence of noise,''
+\emph{Proc.\ IRE} 37(1), 10--21, 1949.\\
+{}[4] G.~D.~Boreman, \emph{Modulation Transfer Function in Optical and
+Electro-Optical Systems}, SPIE Press, 2001.\\
+{}[5] ISO 12233:2017, \emph{Photography -- Electronic still picture imaging --
+Resolution and spatial frequency responses}.\\
+{}[6] W.~H.~Richardson, ``Bayesian-based iterative method of image
+restoration,'' \emph{J.\ Opt.\ Soc.\ Am.} 62(1), 55--59, 1972.\\
+{}[7] L.~B.~Lucy, ``An iterative technique for the rectification of observed
+distributions,'' \emph{Astron.\ J.} 79(6), 745--754, 1974.\\
+{}[8] S.~C.~Park, M.~K.~Park and M.~G.~Kang, ``Super-resolution image
+reconstruction: a technical overview,'' \emph{IEEE Signal Process.\ Mag.}
+20(3), 21--36, 2003.\\
+{}[9] F.~Tao, H.~Zhang, A.~Liu and A.~Y.~C.~Nee, ``Digital twin in industry:
+state-of-the-art,'' \emph{IEEE Trans.\ Ind.\ Informat.} 15(4), 2405--2415,
+2019.\par}
+
+\end{multicols*}
+\end{document}
