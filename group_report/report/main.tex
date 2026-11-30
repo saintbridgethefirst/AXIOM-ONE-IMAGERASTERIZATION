@@ -94,7 +94,7 @@ DV & similarity $S$ & \% (twin vs robot image) \\
 DV & transition band & mm (10--90\,\% edge width) \\
 DV & edge response & ms (50\,\%, rise, settling) \\
 CV & rows, length, pitch & 17, 160\,mm, 7\,mm \\
-CV & sheet, start, path & one print, axle on cross, back and forth \\
+CV & sheet, start, path & one A4 print, same start spot, back and forth \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -104,7 +104,9 @@ $S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$ over 1\,mm cells both
 images cover, with darkness $d\in[0,1]$. The band comes from every reading
 within 15\,mm of the square's two vertical edges, folded into one
 white-to-black step and fitted with a Gaussian edge of width $\sigma$
-(band $=2.56\sigma$). The robot was placed with its axle on the printed cross
+(band $=2.56\sigma$). The robot was placed by hand at the same spot beside
+the sheet's ruler (the A4 page has no start cross; fitted positions agree
+to $\pm$2\,mm along the rows and $\pm$6\,mm across, one scan 15\,mm off)
 and each scan's log downloaded; periods were run in the order 10, 20, 40,
 80\,ms, then repeated. The twin's motor gain and its 20\,ms delay were
 calibrated on an earlier scan, \emph{before} this study; no scan here was

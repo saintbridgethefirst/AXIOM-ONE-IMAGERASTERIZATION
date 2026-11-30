@@ -31,6 +31,10 @@ same way, so the twin and the real robot can be compared run for run.
 
 ## The printed sheet
 
+> **Our experiments used A4, not this A3 sheet.** Every robot scan and twin run in `group_report/`
+> uses an A4 page with four shapes and a ruler, loaded with `I`. The A3 test sheet below is the twin's
+> default surface and an optional extra (grey steps and resolution bars).
+
 Print `test_sheet_A3.pdf` on **A3 at 100 % ("Actual size")**. Check the ruler: 0 to 200 should
 measure 200 mm. Tape it flat. Put the robot's **wheel-axle centre on the cross**, facing the arrow,
 with *Next row is on: the left* (rows go up the page). With the default settings (17 rows × 160 mm,

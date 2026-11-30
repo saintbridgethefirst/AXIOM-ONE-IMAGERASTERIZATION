@@ -105,7 +105,7 @@ print('sampling.gif')
 fig, ax = plt.subplots(figsize=(7.2, 3.6), facecolor=BG)
 ax.set_aspect('equal'); ax.axis('off')
 ax.add_patch(Rectangle((-60, -40), 297, 210 - 40, fc='#fbfbfb', ec='#bbbbbb', lw=1))   # A4 landscape (part)
-ax.text(232, -36, 'printed sheet (A4, 100 %)', ha='right', fontsize=8, color='#777777')
+ax.text(232, -36, 'A4 shapes page (twin layout)', ha='right', fontsize=8, color='#777777')
 pic = plt.imread(os.path.join(HERE, '..', 'data', 'shapes_template.png'))
 crop = pic[497:1087, 269:861]
 s = 110.3
@@ -125,7 +125,7 @@ for i in range(5):
         ax.text(AHEAD[i] + 4, LEFT[i], f'DN{i + 1}', fontsize=7, va='center', zorder=6)
 ax.text(AHEAD[2] + 5, 0, 'DN2-DN4', fontsize=7, va='center', zorder=6, bbox=dict(fc='white', ec='none', pad=0.5))
 ax.add_patch(FancyArrow(-30, 0, 22, 0, width=1.5, head_width=7, color=BLUE, zorder=6))
-ax.text(-2, -55, 'axle on the cross, facing +x', ha='center', va='top', fontsize=8)
+ax.text(-2, -55, 'start (0, 0): robot axle, facing +x', ha='center', va='top', fontsize=8)
 ax.text(165, 60, '17 rows, 7 mm apart\nred: forward  blue: reverse\n(the robot never turns)', fontsize=8, va='center')
 ax.text(80, 122, 'scan area 160 x 112 mm', ha='center', fontsize=8)
 ax.set_xlim(-65, 240); ax.set_ylim(-70, 132)
