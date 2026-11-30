@@ -1,40 +1,343 @@
-# Group report: robot vs digital twin
+# Real robot vs digital twin: what limits a raster-scanned image?
 
-Evidence for the Assessment 2 group report, *Does sampling rate set the black-to-white
-transition? A raster-scanning robot and its digital twin*. The report is a **draft**: the
-student-number line still holds placeholders.
+A Pololu 3Pi+ with a StampC3 drives back-and-forth rows over a printed picture and rebuilds
+it from its five downward reflectance sensors. A Processing **digital twin** runs the same
+controller over a model of the same sheet. This folder holds everything behind our group
+report: the robot scans, every twin run, the analysis, and the report, so that anyone can
+**repeat the experiment and regenerate every figure and number**.
 
-| Folder | What |
+<p align="center">
+  <img src="docs/img/scan_build.gif" width="680" alt="The real robot and the digital twin rebuilding the same picture, row by row">
+  <br><sub>A real scan (left) and the twin's scan of the same sheet (right), row by row. Red and blue lines: the
+  path from odometry. Circle: the robot. Squares: the five sensors. Both from <code>pwm30_log20ms_rep1</code>.</sub>
+</p>
+
+> **Status.** The report (`report/main.pdf`) is a draft: the student-number line still holds
+> placeholders. Data, twin runs and analysis are complete.
+
+**Contents:**
+[Key findings](#key-findings) ·
+[The setup](#the-setup) ·
+[How it works](#how-it-works) ·
+[Recreate it](#recreate-it-step-by-step) ·
+[Data formats](#data-formats) ·
+[Results gallery](#results-gallery) ·
+[History and what we learned](#history-and-what-we-learned) ·
+[Folder map](#folder-map)
+
+---
+
+## Key findings
+
+| Question | Answer (from 12 robot scans and 201 twin runs) |
 |---|---|
-| `report/` | `main.tex` (template `cw2026-paper.sty`), `main.pdf`, `report_numbers.tex` (every number in the text, written by the analysis), `figures/` |
-| `data/sampling_scans/` | The sampling-rate study, 29 Nov: `pwm{30,40}_log{10,20,40,80}ms_rep{1,2}.csv` (dashboard *Download CSV*, one per scan) and the dashboard's `.png` of each. 30 PWM: 2 scans per sampling period; 40 PWM: 1. |
-| `data/robot_scans/` | Earlier scans of the same picture (50 Hz, 30 PWM): `run4` (29 Nov, used to calibrate the twin's speed and delay), `new` (29 Nov), `run2` (5 Nov, picture printed rotated). |
-| `data/shapes_template.png` | The scanned picture (four shapes, an A4 page). |
-| `analysis/` | Scripts (below), `results/` (summaries and fitted values), `twin_runs*/` (every twin scan, one folder per condition, same CSV format as the robot plus the true pose), `twin_batch/` (the twin's batch driver and the job lists). |
+| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The edge band is about **13 mm** (σ = 5.3 ± 0.4 mm) at 10, 20, 40 and 80 ms and at both speeds. The **sensor spot** sets it. |
+| What does slow sampling do then? | At **80 ms** the samples are about 6 mm apart, wider than the band, so the image **breaks into dots** (aliasing) instead of blurring. |
+| Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.6 mm apart at 77 mm/s and 3.7 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
+| How close is the twin? | **92–93 % similar** to the robot at every rate. That includes **91–93 % at 40 PWM, which the twin was never tuned on.** |
+| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's **sensor spot is too small** (3.2 vs 5.3 mm), and something not modelled remains (most likely the five sensors' different gains). |
 
-## Reproduce the figures and numbers
+<p align="center">
+  <img src="docs/img/sampling.gif" width="680" alt="Robot and twin images at 10, 20, 40 and 80 ms sampling">
+  <br><sub>The same picture logged every 10, 20, 40 and 80 ms (cycling). Up to 40 ms the image hardly changes; at
+  80 ms both the robot and the twin break into dots along the rows.</sub>
+</p>
+
+---
+
+## The setup
+
+<p align="center"><img src="docs/img/setup.png" width="640" alt="Top view of the robot on the printed sheet"></p>
+
+- **Sheet:** the four-shape picture (`data/shapes_template.png`) printed at **100 % / Actual size**,
+  taped flat. The twin can print it with its start cross (press `I` in the twin, then print
+  `DigitalTwin/sheets/<name>.pdf`).
+- **Start:** the robot's **wheel-axle centre on the printed cross**, facing +x (the arrow).
+- **Path:** 17 rows of 160 mm, 7 mm apart, back and forth. Even rows go forward, odd rows in
+  reverse, with a 50 mm run-in past each row end to change line. **The robot never turns on the spot.**
+- **Sensors:** DN1–DN5 are not a straight bar. DN2–DN4 sit 40–41 mm ahead of the axle, 9 mm apart;
+  DN1/DN5 sit 28 mm ahead, ±27 mm to the side.
+
+<p align="center">
+  <img src="docs/img/dashboard_compare.jpg" width="640" alt="The robot's dashboard comparing a scan with the template">
+  <br><sub>The robot's web dashboard (served over its own WiFi) comparing a real scan with the template.</sub>
+</p>
+
+---
+
+## How it works
+
+### The controller (identical on the robot and in the twin)
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> WAITING
+    WAITING --> SETTLING: start (button / dashboard)<br/>zero odometry
+    SETTLING --> MARGIN: after 1 s<br/>row 0, dir +1
+    MARGIN --> SCANNING_ROW: x enters 0..160 mm
+    SCANNING_ROW --> MARGIN: x leaves 0..160 mm
+    MARGIN --> SETTLING_ROW: 50 mm past the row end<br/>row += 1, dir = -dir
+    SETTLING_ROW --> MARGIN: after 300 ms
+    SCANNING_ROW --> FINISHED: last row reaches its edge
+    SCANNING_ROW --> STOPPED: a row took > 10 s
+    FINISHED --> [*]
+```
+
+Every 10 ms the controller reads the encoders, updates odometry and drives (30 PWM, heading
+hold 60 PWM/rad, steering onto the row line with a 35 mm look-ahead). Every **Δt** (the
+sampling period, 10/20/40/80 ms, a dashboard setting) it logs one sample.
+
+### From scan to comparison
+
+```mermaid
+flowchart LR
+    subgraph R[Real robot]
+      R1[printed sheet] --> R2[sensor spot<br/>σ ≈ 5.3 mm] --> R3[reading delay<br/>≈ 16 ms] --> R4[log every Δt] --> R5[(scan CSV)]
+    end
+    subgraph T[Digital twin]
+      T1[sheet image<br/>1 px/mm] --> T2[spot σ] --> T3[delay τ] --> T4[log every Δt] --> T5[(twin CSV<br/>+ true pose)]
+    end
+    R5 --> RB[rebuild: same code]
+    T5 --> RB
+    RB --> C{compare}
+    C --> S[similarity S]
+    C --> E[edge response<br/>band, delay, settling]
+    C --> F[frequency response]
+```
+
+The **rebuild** puts each reading where the robot *believed* that sensor was (odometry pose +
+measured sensor offset). It scales each sensor between its 2nd percentile (white) and 98th
+(black) and spreads it on a 1 mm grid. Robot and twin scans go through the same rebuild, so
+they're scored identically.
+
+### The experiment pipeline
+
+```mermaid
+flowchart TD
+    A[Earlier scan run4<br/>29 Nov, 50 Hz] -->|fit| B[Twin calibration<br/>motor gain 3.91, delay 20 ms]
+    C[12 sampling scans<br/>30 PWM x 4 rates x 2<br/>40 PWM x 4 rates x 1] -->|fit sheet position only| D[Setup per scan]
+    B --> E[Twin batch<br/>201 runs]
+    D --> E
+    C --> F[Analysis]
+    E --> F
+    F --> G[Figures + report_numbers.tex]
+    G --> H[report/main.pdf]
+    style A fill:#eef3fa
+    style C fill:#f1f1f1
+    style B fill:#fbf3e4
+```
+
+**Calibration is kept apart from evaluation.** The twin's speed and delay were fitted on one
+earlier scan (`run4`) *before* the sampling scans existed. None of the 12 scans is used for
+fitting, except to find where the printed sheet lay under the robot.
+
+---
+
+## Recreate it step by step
+
+<details open>
+<summary><b>1. Flash the robot</b></summary>
+
+From the repository root (the folder must be called `ImageRaster` for Arduino):
+
+```sh
+arduino-cli compile --upload -p /dev/cu.usbserial-XXXX \
+  --fqbn m5stack:esp32:m5stack_stamp_c3:CDCOnBoot=default,UploadSpeed=115200 .
+```
+
+If the upload fails at the default high speed, use `UploadSpeed=115200` as above. Set your own WiFi
+name in `ImageRaster.ino` first. Then join the robot's WiFi and open **http://192.168.4.1:8080**.
+Port 80 is raw telemetry, not the page.
+</details>
+
+<details open>
+<summary><b>2. Scan</b></summary>
+
+1. Print the sheet at 100 %. Measure the 40 mm square to check the print scale.
+2. In the dashboard's **Scan settings**: Rows 17, Row length 160, Pitch 7, back and forth,
+   **Scan PWM 30**, **Log every 10 ms**. Press **Send to robot**.
+3. Put the axle on the cross and press **Start scan**. When it finishes, press **Download CSV**
+   and name it `pwm30_log10ms_rep1.csv`.
+4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do one round at 40 PWM.
+   That's 12 scans, about 40 minutes.
+
+Tips: keep the laptop on the robot's WiFi (turn off auto-join for other networks), and charge the
+battery before the 40 PWM round.
+</details>
+
+<details open>
+<summary><b>3. Run the twin for every scan</b></summary>
 
 ```sh
 cd group_report/analysis
 python3 -m pip install -r requirements.txt
-python3 analyse_sampling.py      # report figures 3-7, report/report_numbers.tex
-python3 make_diagram.py          # figure 1 (state machine and data flow)
+python3 make_jobs_sampling.py /tmp/batch     # writes /tmp/batch/batch_jobs.json and sheets/
 ```
 
-`analyse_group.py` reproduces the first study (setup, speed and delay, on `data/robot_scans`).
+Copy `DigitalTwin/` somewhere, add `twin_batch/Batch.pde`, and make its `draw()` call the batch
+(as in the twin copy we used: `if (batch == null) batch = new Batch_c(); simulator.update();
+batch.step(); simulator.draw();`). Put `batch_jobs.json` in that sketch folder and run it with
+Processing 4. The batch only sets the twin's existing parameters and calls its own scan functions.
+Copy the resulting `runs/` folder to `analysis/twin_runs_sampling/`.
+</details>
 
-## How the pieces fit
+<details open>
+<summary><b>4. Regenerate every figure and number</b></summary>
 
-- `rebuild.py`: rebuilds an image from any scan CSV the way the twin and dashboard do, so robot
-  and twin scans are scored by the same code.
-- `measure.py`: fits where the printed picture lay under a scan (scale and position) and the
-  forward/reverse row shift.
-- `edge.py`: the black-to-white edge response from every reading near the square's edges.
-- `analyse_sampling.py`: similarity, edge band, Bode-style response, step response, all figures.
-- `make_jobs_sampling.py` writes the twin batch (`twin_batch/batch_jobs_sampling.json`): each
-  robot scan's settings and sheet position, the twin with and without the 20 ms delay, and the
-  one-at-a-time sweeps. Run it with `Batch.pde` added to a copy of `DigitalTwin/` (it only sets
-  the twin's existing parameters and calls its own scan functions).
+```sh
+cd group_report/analysis
+python3 analyse_sampling.py     # figures 2-7 -> report/figures, numbers -> report/report_numbers.tex
+python3 make_diagram.py         # figure 1 (state machine + data flow)
+cd ../docs && python3 make_media.py   # the README animations and setup diagram
+cd ../report && tectonic main.tex     # or upload report/ to Overleaf
+```
+</details>
 
-Calibration and evaluation are separate: the twin's motor gain (3.91) and 20 ms delay were fitted
-on `run4` only (`results/calibration.json`), before the sampling-rate scans were taken.
+---
+
+## Data formats
+
+**Robot scan** (`data/sampling_scans/*.csv`, the dashboard's *Download CSV*):
+
+| column | meaning |
+|---|---|
+| `seq` | sample number |
+| `t_ms` | robot clock (ms); consecutive samples are Δt apart |
+| `x_mm`, `y_mm`, `theta_rad` | odometry pose of the wheel-axle centre (start = 0, 0, 0) |
+| `dn1`…`dn5` | sensor readings, higher = darker (white ≈ 450–875, black ≈ 1900–2400, per sensor) |
+| `state` | controller mode: 2 = SCANNING_ROW (used in the image), 9 = MARGIN |
+| `row` | row number, 0–16 |
+
+```csv
+seq,t_ms,x_mm,y_mm,theta_rad,dn1,dn2,dn3,dn4,dn5,state,row
+0,482933,0.00,0.00,0.00000,775,675,525,625,850,2,0
+1,482953,0.00,0.00,0.00000,725,625,500,600,800,2,0
+```
+
+**Twin scan** (`analysis/twin_runs*/<condition>/repNN.csv`) uses the same columns plus the pose
+the twin knows to be true (`true_x_mm, true_y_mm, true_theta_rad`). Its first line is a `#`
+comment with the model and scan settings.
+
+**File names:** `pwm{30,40}_log{10,20,40,80}ms_rep{1,2}` for the robot. Twin folders are named
+`<scan>_base` (no delay), `<scan>_delay` (20 ms), `sweep_*` (one twin setting varied) and
+`pwm_*` (PWM sweep).
+
+**Results:** `analysis/results/sampling_summary.csv` has one row per robot scan: speed, edge σ, lag,
+row shift, and the twin's similarity before and after the delay. `sampling_vary.json` holds the
+one-at-a-time sweeps; `calibration.json` and `geometry_sampling.json` hold the fitted values.
+
+---
+
+## Results gallery
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/fig_bode.png" alt="Bode-style response"><br><sub><b>Edge frequency response.</b>
+The robot's response (solid) is the same at every sampling period and falls 3 dB by
+0.025 cycles/mm, long before sampling alone would matter (dotted). The twin (dashed) is sharper.</sub></td>
+<td width="50%"><img src="docs/img/fig_step.png" alt="Step response"><br><sub><b>Edge as a step response.</b>
+The robot (points) reaches 50 % 25 ms after the edge; the twin reaches it at 22 ms with its
+20 ms delay and at -1 ms without it. The robot rises and settles more slowly: its wider spot.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/fig_images.png" alt="Images"><br><sub><b>Reference, twin, robot and difference</b> at 10 ms
+and 80 ms. Red rims: the twin is darker at shape edges because its band is narrower.</sub></td>
+<td><img src="docs/img/fig_limit.png" alt="Similarity limit"><br><sub><b>How close the twin gets:</b> 92–93 %,
+including the unseen 40 PWM scans, against the robot's 95–97 % with itself and the 95 % stop line.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/fig_vary.png" alt="Vary one setting"><br><sub><b>Which twin setting matters?</b>
+Sampling period 0.2 points, delay 0.3, sensor spot 2.2. Even a 6 mm spot stays below 95 %.</sub></td>
+<td><img src="docs/img/fig_pwm.png" alt="PWM choice"><br><sub><b>Why 30 PWM:</b> doubling PWM halves the scan
+time but grows the forward/reverse edge offset from 2.7 to 7 mm, a whole row step.</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/img/fig_impl.png" width="520" alt="State machine and data flow"><br>
+<sub>Report figure 1: the state machine and the robot/twin data flow.</sub></p>
+
+---
+
+## History and what we learned
+
+```mermaid
+gitGraph
+    commit id: "4 Nov: raster firmware + dashboard"
+    commit id: "stream the scan log"
+    commit id: "digital twin added"
+    commit id: "5 Nov: scan any picture"
+    commit id: "dashboard template compare"
+    commit id: "twin loads robot scans (L)"
+    commit id: "own picture (I), rotate/crop"
+    branch fixes
+    commit id: "28 Nov: Retina lag + 2px/mm bug"
+    checkout main
+    merge fixes id: "PR #1"
+    commit id: "PR #2 dashboard characters"
+    branch fit
+    commit id: "A fits sheet to scan"
+    checkout main
+    merge fit id: "PR #3"
+    branch sampling
+    commit id: "log interval setting"
+    checkout main
+    merge sampling id: "PR #4"
+    branch evidence
+    commit id: "scans, twin runs, report"
+```
+
+```mermaid
+timeline
+    title What changed our approach
+    4 Nov : U-turns left rows 5-32 mm apart (14 commanded) : switched to back-and-forth rows, no turning
+    5 Nov : the twin can load real scans : robot and twin rebuilds scored by the same code
+    28 Nov : twin ran at 11 fps and drew sheets at 2x size on Retina Macs : fixed (55 fps, 1 px/mm), else every comparison is wrong
+    29 Nov (a) : first real comparison, twin and robot images 25-34 % different : cause was the setup (print scale, start pose), not the robot : added sheet fitting (A key)
+    29 Nov (b) : forward and reverse rows disagree by 2.4 mm : a 16 ms reading delay, now modelled in the twin
+    29 Nov (c) : 12 scans at 4 sampling rates : the sensor spot, not sampling, sets the edge up to 40 ms
+```
+
+**What we'd tell the next team:**
+1. **Check the setup before blaming the model.** Our first twin-vs-robot gap was mostly the paper
+   (printed at 92 %) and where the robot was placed, not the robot itself.
+2. **Use a metric that sees the effect.** The 2.4 mm delay comb hardly moves whole-image similarity.
+   A forward-vs-reverse edge shift shows it clearly.
+3. **Calibrate on one scan, test on others.** It's the only way to show the twin *predicts* rather
+   than just fits.
+4. **Know when to stop.** Once the twin is within the robot's own repeat-to-repeat difference, more
+   model detail can't be seen in the data.
+5. **Open questions:** whether the 0.92 scale is the print or the wheel radius (measure with a
+   ruler), and what the last 3–4 similarity points are (per-sensor gains?).
+
+---
+
+## Folder map
+
+```
+group_report/
+├── README.md                ← this file
+├── report/                  main.tex, main.pdf, report_numbers.tex (generated), figures/
+├── data/
+│   ├── sampling_scans/      12 robot scans (.csv) + dashboard images (.png)
+│   ├── robot_scans/         3 earlier scans (run4 = twin calibration, new, run2 rotated)
+│   └── shapes_template.png  the scanned picture (A4 page)
+├── analysis/
+│   ├── rebuild.py           scan CSV → image (same method as the twin and dashboard)
+│   ├── measure.py           sheet position/scale fit, forward-reverse row shift, speed
+│   ├── edge.py              black-to-white edge samples and widths
+│   ├── analyse_sampling.py  every figure and number of the report
+│   ├── make_diagram.py      figure 1
+│   ├── make_jobs_sampling.py  twin batch job list
+│   ├── analyse_group.py, make_jobs.py   the earlier setup/speed/delay study
+│   ├── results/             summaries and fitted values
+│   ├── twin_batch/          Batch.pde (twin batch driver) + job lists
+│   ├── twin_runs/           twin runs of the earlier study
+│   └── twin_runs_sampling/  twin runs of the sampling study (201 runs)
+└── docs/
+    ├── make_media.py        README animations and setup diagram
+    └── img/                 GIFs, figure PNGs, setup diagram, dashboard screenshot
+```
+
+The robot firmware, dashboard and twin live at the repository root (`Controller.cpp`,
+`dashboard/`, `DigitalTwin/`); see the [main README](../README.md).

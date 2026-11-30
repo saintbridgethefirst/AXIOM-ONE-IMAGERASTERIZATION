@@ -1,5 +1,9 @@
 # ImageRaster: 3Pi+ raster scan with a live dashboard
 
+> **Group report and experiments:** see [`group_report/`](group_report/README.md). It has the robot scans,
+> the digital twin runs, the analysis and the report on how sampling rate, reading delay and the sensor
+> spot shape the image (real robot vs twin), with animations and step-by-step instructions to recreate it.
+
 The robot scans a printed image in rows, logging its odometry pose and the five surface
 sensors (DN1 to DN5). The StampC3 serves a web dashboard over its own WiFi that rebuilds the
 image as the robot scans.
