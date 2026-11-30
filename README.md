@@ -101,8 +101,10 @@ arduino-cli compile --upload -p /dev/cu.usbserial-XXXX \
 ```
 
 2. Join the robot's WiFi and open **http://192.168.4.1:8080** (port 80 is raw telemetry, not the page).
-3. Print a sheet at 100 % (`DigitalTwin/test_sheet_A3.pdf`, or make one from any picture with
-   `tools/make_sheet.py`), put the wheel-axle centre on the cross, press **Start scan**.
+3. Print a sheet at 100 % / Actual size and put the robot's wheel-axle centre on its start cross. Our
+   tests all used an **A4** sheet (four shapes, see `group_report/`); make one from any picture with
+   `tools/make_sheet.py` or the twin's `I` key. The **A3** test sheet (`DigitalTwin/test_sheet_A3.pdf`)
+   is optional. Press **Start scan**.
 4. Press **Download CSV** when it finishes. Load it into the twin with **L** to compare.
 
 <p align="center"><img src="group_report/docs/img/dashboard_compare.jpg" width="620" alt="The dashboard comparing a scan with the template"><br>
@@ -250,12 +252,18 @@ Things to know for big scans:
 ## Digital Twin
 
 `DigitalTwin/` is the unit's Processing Digital Twin with this raster controller ported into it
-(`Controller.pde` mirrors `Controller.cpp`), a printable A3 test sheet that matches the sim surface,
+(`Controller.pde` mirrors `Controller.cpp`), an optional printable A3 test sheet that matches its default
+surface (our tests used an A4 sheet instead; see below),
 a physical model to update with your Phase 1 results (`ModelParameters.pde`), and a live comparison
 mode that runs the twin alongside the real robot and compares the two rebuilt images.
 `tools/make_sheet.py` turns any picture into a matching print sheet + twin surface, and tells
 you the dashboard settings (Rows, Row length) that cover it.
 See [DigitalTwin/README.md](DigitalTwin/README.md).
+
+> **Which paper size?** All our robot scans and twin runs (the group report) use an **A4** page: four
+> shapes and a mm ruler. The twin opens on the **A3** test sheet by default; switch it to your sheet with
+> `I` (any picture) or `python3 tools/make_sheet.py --use <name>`. The A3 sheet is only needed if you
+> want its grey steps and resolution bars.
 
 | Key | Does | Key | Does |
 |---|---|---|---|

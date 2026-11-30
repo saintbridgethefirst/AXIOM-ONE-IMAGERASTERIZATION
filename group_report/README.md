@@ -71,10 +71,16 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 
 <p align="center"><img src="docs/img/setup.png" width="640" alt="Top view of the robot on the printed sheet"></p>
 
-- **Sheet:** the four-shape picture (`data/shapes_template.png`) printed at **100 % / Actual size**,
-  taped flat. The twin can print it with its start cross (press `I` in the twin, then print
-  `DigitalTwin/sheets/<name>.pdf`).
-- **Start:** the robot's **wheel-axle centre on the printed cross**, facing +x (the arrow).
+> **Paper used in every test: A4.** All robot scans and all twin runs in this study use the same
+> **A4 page** (`data/shapes_template.png`: four shapes and a mm ruler, portrait). The **A3** test sheet
+> in `DigitalTwin/` is the template's general-purpose sheet and was **not** used here.
+
+- **Sheet:** the A4 shapes page, taped flat. It was printed from a phone image with no stored size, and
+  appears in every scan at **0.92** of its nominal size (fitted from the scans). Whether the print or
+  the robot's wheel-size assumption causes this needs a ruler on the 40 mm square.
+- **Start:** this page has **no start cross**. The robot was placed by hand at the same spot beside the
+  ruler, facing along the rows (photos above). The fitted sheet positions agree to about ±2 mm along the
+  rows and ±6 mm across, except one scan about 15 mm off.
 - **Path:** 17 rows of 160 mm, 7 mm apart, back and forth. Even rows go forward, odd rows in
   reverse, with a 50 mm run-in past each row end to change line. **The robot never turns on the spot.**
 - **Sensors:** DN1–DN5 are not a straight bar. DN2–DN4 sit 40–41 mm ahead of the axle, 9 mm apart;
@@ -176,11 +182,14 @@ Port 80 is raw telemetry, not the page.
 <details open>
 <summary><b>2. Scan</b></summary>
 
-1. Print the sheet at 100 %. Measure the 40 mm square to check the print scale.
+1. Print the A4 shapes page (`data/shapes_template.png`) at 100 % / Actual size, and measure the 40 mm
+   square to check the scale. To get a start cross as well, load the picture in the twin with `I`, crop
+   it to the shapes and print the PDF it writes (`DigitalTwin/sheets/<name>.pdf`, A4).
 2. In the dashboard's **Scan settings**: Rows 17, Row length 160, Pitch 7, back and forth,
    **Scan PWM 30**, **Log every 10 ms**. Press **Send to robot**.
-3. Put the axle on the cross and press **Start scan**. When it finishes, press **Download CSV**
-   and name it `pwm30_log10ms_rep1.csv`.
+3. Place the robot at the same spot each time: beside the ruler like the photos, or with its axle on
+   the cross if you printed one (better, and recommended). Press **Start scan**. When it finishes, press
+   **Download CSV** and name it `pwm30_log10ms_rep1.csv`.
 4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do one round at 40 PWM.
    That's 12 scans, about 40 minutes.
 
