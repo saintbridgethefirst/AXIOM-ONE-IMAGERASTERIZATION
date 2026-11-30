@@ -1,0 +1,12 @@
+{
+ "_note": "Fitted on the calibration scan run4 ONLY (raster-run4-20261129-1558.csv). Held fixed for the evaluation scans NEW and run2.",
+ "robot_speed_mm_s": 80.0,
+ "twin_speed_at_gain_2.88": 56.0,
+ "twin_speed_at_gain_4.11": 84.0,
+ "gain": 3.91,
+ "robot_row_offset_mm": -2.23,
+ "twin_row_offset_mm_at_84mm_s": {"0": -0.01, "10": -1.22, "20": -2.91, "30": -4.59},
+ "delay_interpolated_ms": 16,
+ "delay_ms": 20,
+ "delay_sweep": [0, 10, 20, 30]
+}

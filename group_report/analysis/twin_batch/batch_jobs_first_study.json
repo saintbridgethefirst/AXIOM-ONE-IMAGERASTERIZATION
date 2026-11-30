@@ -1,0 +1,37 @@
+{
+ "out": "twin_runs",
+ "jobs": [
+  {
+   "name": "new_C4_calscale",
+   "surface": "sheets/new_calscale.png",
+   "offx": 94.0,
+   "offy": 73.0,
+   "settings": {
+    "rows": 17,
+    "row_len": 160,
+    "pitch": 7,
+    "side": 1,
+    "pattern": 0
+   },
+   "reps": 10,
+   "gain": 3.91,
+   "delay": 20
+  },
+  {
+   "name": "run2_C4_calscale",
+   "surface": "sheets/run2_calscale.png",
+   "offx": 127.0,
+   "offy": 69.0,
+   "settings": {
+    "rows": 17,
+    "row_len": 160,
+    "pitch": 7,
+    "side": 1,
+    "pattern": 0
+   },
+   "reps": 10,
+   "gain": 3.91,
+   "delay": 20
+  }
+ ]
+}

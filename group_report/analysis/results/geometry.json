@@ -1,0 +1,38 @@
+{
+ "_note": "Printed picture under each robot scan, from measure.fit_geometry on the robot's own rebuild (analyse_robot.py). rot = quarter turns of the picture.",
+ "run2": {
+  "rot": 1,
+  "scale": 0.915,
+  "cx": 126.5,
+  "cy": 69.5,
+  "r": 0.962
+ },
+ "run4": {
+  "rot": 0,
+  "scale": 0.89,
+  "cx": 89.0,
+  "cy": 92.0,
+  "r": 0.96
+ },
+ "new": {
+  "rot": 0,
+  "scale": 0.915,
+  "cx": 93.5,
+  "cy": 73.5,
+  "r": 0.958
+ },
+ "new_calscale": {
+  "rot": 0,
+  "scale": 0.89,
+  "cx": 94.0,
+  "cy": 73.0,
+  "r": 0.953
+ },
+ "run2_calscale": {
+  "rot": 1,
+  "scale": 0.89,
+  "cx": 127.0,
+  "cy": 69.0,
+  "r": 0.956
+ }
+}
