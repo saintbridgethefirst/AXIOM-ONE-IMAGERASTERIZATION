@@ -52,15 +52,6 @@ between samples) widens the band, and that the twin, sampling at the same
 rate, would match the robot to within 5\pct.
 
 \section{Implementation}
-\PaperFigure[73mm]{figures/fig_impl.pdf}{}{}
-  {Top: controller state machine (boxes are modes, logged with every sample;
-   arrows are the conditions that change mode; dir $=\pm1$ is the drive
-   direction, $x$ comes from odometry). Odd rows are driven in reverse, so the
-   robot never turns. Bottom: data flow. The robot and the twin pass a sheet
-   through a sensor spot, a reading delay and sampling every $\Delta t$ into
-   the same rebuild; the two images and their edges are then compared.}
-  {fig:impl}
-
 Only three elements of the system shape the transition band
 (Fig.~\ref{fig:impl}): the sensor spot, the delay between a reading and the
 pose it is logged with, and the sampling period $\Delta t$. The robot's
@@ -69,6 +60,15 @@ control cycles); the twin has the same setting and also exposes its spot
 size $\sigma$ and delay $\tau$. The StampC3 drivers and the twin framework
 are the unit's starter code; the raster controller, scan log, sampling
 setting, rebuild and the twin's calibrated values are ours.
+
+\PaperFigure[73mm]{figures/fig_impl.pdf}{}{}
+  {Top: controller state machine (boxes are modes, logged with every sample;
+   arrows are the conditions that change mode; dir $=\pm1$ is the drive
+   direction, $x$ comes from odometry). Odd rows are driven in reverse, so the
+   robot never turns. Bottom: data flow. The robot and the twin pass a sheet
+   through a sensor spot, a reading delay and sampling every $\Delta t$ into
+   the same rebuild; the two images and their edges are then compared.}
+  {fig:impl}
 
 \section{Experimental method}
 \subsection*{Operating point}
@@ -140,7 +140,7 @@ the edge). The twin's edge is sharper: \NBandTwin\,mm, 3\,dB at
 \NFthreeTwin\,cycles/mm. The robot's edge also has long tails: \NTailRobot\pct\
 of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
 
-\PaperFigure[44mm]{figures/fig_images.pdf}{}{}
+\PaperFigure[56mm]{figures/fig_images.pdf}{}{}
   {Reference picture, twin and robot images and their difference (red: twin
    darker) at 10\,ms and 80\,ms sampling, 30\,PWM. Percentages: similarity.}
   {fig:images}
@@ -151,7 +151,7 @@ images break into dots along the rows in both systems
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
-\PaperFigure[52mm]{figures/fig_step.pdf}{}{}
+\PaperFigure[68mm]{figures/fig_step.pdf}{}{}
   {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
    s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
    against an ideal step, a step delayed by the twin's 20\,ms and first-order
@@ -174,22 +174,22 @@ delay of \NTauForty--\NTauThirty\,ms at both speeds.
 unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
 (Fig.~\ref{fig:limit}). Adding the delay moved $S$ by less than one point.
 
-\PaperFigure[46mm]{figures/fig_limit.pdf}{}{}
-  {Similarity between twin and robot at each sampling period, before and after
-   adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
-   against the robot's similarity to its own repeat (aligned on the sheet).}
-  {fig:limit}
-
-\PaperFigure[42mm]{figures/fig_vary.pdf}{}{}
-  {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
-   each; labels: lowest and highest values tested). Red: range of $S$.}
-  {fig:vary}
-
 \textbf{Varying the twin.} We then tried to close the gap by changing one twin
 setting at a time (Fig.~\ref{fig:vary}). Slowing the twin's sampling to match
 the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
 \NVarylogEZ\pct), the delay by 0.3; only the spot mattered, from
 \NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
+
+\PaperFigure[54mm]{figures/fig_limit.pdf}{}{}
+  {Similarity between twin and robot at each sampling period, before and after
+   adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
+   against the robot's similarity to its own repeat (aligned on the sheet).}
+  {fig:limit}
+
+\PaperFigure[52mm]{figures/fig_vary.pdf}{}{}
+  {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
+   each; labels: lowest and highest values tested). Red: range of $S$.}
+  {fig:vary}
 
 \section{Discussion and conclusion}
 \subsection*{Interpretation}
@@ -237,18 +237,18 @@ repeatability.
 \section*{Evidence and sources}
 {\small\raggedright
 \textbf{Robot data:} \texttt{data/sampling\_scans/}\allowbreak\texttt{pwm\{30,40\}\_}\allowbreak\texttt{log\{10,20,40,80\}ms\_}\allowbreak\texttt{rep\{1,2\}.csv}
-(with dashboard \texttt{.png}). \textbf{Twin data:}
+(with dashboard \texttt{.png}). \par\textbf{Twin data:}
 \texttt{analysis/twin\_runs\_sampling/<condition>/rep*.csv}.
-\textbf{Results:} \texttt{analysis/results/sampling\_summary.csv},
+\par\textbf{Results:} \texttt{analysis/results/sampling\_summary.csv},
 \texttt{sampling\_vary.json}, \texttt{geometry\_sampling.json};
-calibration (earlier scan) \texttt{calibration.json}. \textbf{Code:} firmware
+calibration (earlier scan) \texttt{calibration.json}. \par\textbf{Code:} firmware
 \texttt{Controller.cpp} (state machine, \texttt{log\_interval\_ms}),
 \texttt{WebDashboard.cpp}, \texttt{dashboard/dashboard.html}; twin
 \texttt{DigitalTwin/} (\texttt{Controller.pde}, \texttt{ModelParameters.pde});
 batch \texttt{analysis/twin\_batch/Batch.pde} with
 \texttt{make\_jobs\_sampling.py}; analysis and figures \texttt{rebuild.py},
 \texttt{measure.py}, \texttt{edge.py}, \texttt{analyse\_sampling.py},
-\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py}. Repository: github.com/saintbridgethefirst/IMAGERASTER.\par}
+\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py}. \par\textbf{Repository:} github.com/saintbridgethefirst/IMAGERASTER.\par}
 
 \section*{References}
 {\footnotesize

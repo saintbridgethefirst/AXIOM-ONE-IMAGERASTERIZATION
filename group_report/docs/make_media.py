@@ -122,11 +122,13 @@ for yw in (41.25, -41.25):
 for i in range(5):
     ax.plot(AHEAD[i], LEFT[i], 's', color=RED, ms=6, zorder=6)
     if i in (0, 4):
-        ax.text(AHEAD[i] + 4, LEFT[i], f'DN{i + 1}', fontsize=7, va='center', zorder=6)
+        ax.text(AHEAD[i] - 5, LEFT[i], f'DN{i + 1}', fontsize=7, va='center', ha='right', zorder=6,
+                bbox=dict(fc='white', ec='none', pad=0.6))
 ax.text(AHEAD[2] + 5, 0, 'DN2-DN4', fontsize=7, va='center', zorder=6, bbox=dict(fc='white', ec='none', pad=0.5))
 ax.add_patch(FancyArrow(-30, 0, 22, 0, width=1.5, head_width=7, color=BLUE, zorder=6))
 ax.text(-2, -55, 'start (0, 0): robot axle, facing +x', ha='center', va='top', fontsize=8)
-ax.text(165, 60, '17 rows, 7 mm apart\nred: forward  blue: reverse\n(the robot never turns)', fontsize=8, va='center')
+ax.text(171, 60, '17 rows,\n7 mm apart\n\nred: forward\nblue: reverse\n(never turns)', fontsize=8, va='center',
+        bbox=dict(fc='#fbfbfb', ec='none', pad=1))
 ax.text(80, 122, 'scan area 160 x 112 mm', ha='center', fontsize=8)
 ax.set_xlim(-65, 240); ax.set_ylim(-70, 132)
 plt.savefig(os.path.join(IMG, 'setup.png'), dpi=130, bbox_inches='tight')
