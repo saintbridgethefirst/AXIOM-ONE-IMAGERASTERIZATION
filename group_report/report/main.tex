@@ -48,10 +48,10 @@ that the real robot produces~[9].
 black-to-white transition band in the robot's image, and how closely does
 the digital twin reproduce it? We predicted that a lower rate (wider spacing
 between samples) widens the band, and that the twin, sampling at the same
-rate, would match the robot to within 5\pct.
+rate, would match the robot to within 5\pct, about the robot's own scan-to-scan difference.
 
 \section{Implementation}
-Only three elements of the system shape the transition band
+We model three elements that shape the transition band
 (Fig.~\ref{fig:impl}): the sensor spot, the delay between a reading and the
 pose it is logged with, and the sampling period $\Delta t$. The robot's
 sampling period is a scan setting (10--80\,ms, a whole number of 10\,ms
@@ -88,7 +88,8 @@ every point is seen by several rows.
 \subsection*{Variables, metrics and procedure}
 \begin{minipage}{\linewidth}
 \captionof{table}{Variables and values. Robot: 2 scans per period at 30\,PWM,
-1 at 40\,PWM (\NNScans\ scans); twin: $n=\NNTwin$ per condition.}
+1 at 40\,PWM (\NNScans\ scans); twin: $n=\NNTwin$ per condition. IV/DV/CV:
+independent, dependent, controlled variable.}
 \label{tab:variables}
 \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
@@ -119,7 +120,7 @@ and each scan's log downloaded; periods were run in the order 10, 20, 40,
 80\,ms, then repeated, so drift such as battery discharge (not logged) would
 show between repeats. All 12 scans completed; none was excluded. The twin's motor gain and its 20\,ms delay were
 calibrated on an earlier scan, \emph{before} this study; no scan here was
-used for fitting except to locate the printed sheet (scale and position).
+used for fitting except to locate the printed sheet (scale and position), so a placement error is not scored as a twin error.
 
 \section{Results}
 \PaperFigure[52mm]{figures/fig_bode.pdf}{}{}
@@ -129,7 +130,7 @@ used for fitting except to locate the printed sheet (scale and position).
    each period (same colours).}
   {fig:bode}
 
-\textbf{The band does not depend on sampling rate.} The robot's four response
+\textbf{Over 10--80\,ms the band does not depend on sampling rate.} The robot's four response
 curves lie on top of each other (Fig.~\ref{fig:bode}), 3\,dB down at
 \NFthreeRobot\,cycles/mm, before sampling alone would matter
 (0.07\,cycles/mm at 80\,ms, beyond 0.14 for 40\,ms or less). Read directly,
@@ -144,13 +145,13 @@ of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
    darker) at 10\,ms and 80\,ms sampling, 30\,PWM. Percentages: similarity.}
   {fig:images}
 
-At 80\,ms, the gap between samples (6\,mm) exceeds the band and the
-images break into dots along the rows in both systems
-(Fig.~\ref{fig:images}); the twin still reaches 92\pct\ similarity. In every
+At 80\,ms, samples are 6\,mm apart along a row, far wider than the
+1\,mm image cells, so most cells get no reading and the images break into
+dots in both systems (Fig.~\ref{fig:images}); the edge itself is no wider and the twin still reaches 92\pct\ similarity. In every
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
-\PaperFigure[68mm]{figures/fig_step.pdf}{}{}
+\PaperFigure[56mm]{figures/fig_step.pdf}{}{}
   {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
    s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
    against an ideal step, a step delayed by the twin's 20\,ms and first-order
@@ -179,13 +180,13 @@ the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
 \NVarylogEZ\pct), the delay by 0.3; only the spot mattered, from
 \NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
 
-\PaperFigure[54mm]{figures/fig_limit.pdf}{}{}
+\PaperFigure[44mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
    adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
    against the robot's similarity to its own repeat (aligned on the sheet).}
   {fig:limit}
 
-\PaperFigure[48mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[38mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -195,8 +196,8 @@ the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
 The prediction was wrong for the range we use. Between 10 and 40\,ms the
 transition band is set by the sensor's own blur, about \NBandRobot\,mm wide,
 and sampling plays no measurable part because samples are 0.8--3\,mm apart.
-Sampling matters only when the spacing exceeds the band, as at 80\,ms, and
-then it does not widen the edge: it breaks the image into dots (aliasing).
+Sampling matters only as the spacing nears the band, as at 80\,ms (6\,mm),
+and then it does not widen the edge: it leaves gaps, so the image breaks into dots.
 Any period up to 40\,ms is therefore equivalent for this robot; a faster rate
 only adds data.
 
@@ -208,7 +209,7 @@ robot's long tails, which explains the dark rims and is the largest single
 difference; a Gaussian spot cannot produce such tails. Even a 6\,mm spot
 leaves the twin near 94\pct, below both the 95\pct\ target and the robot's
 own repeatability, so our second prediction (a match within 5\pct) did not hold
-and something not modelled remains. Likely candidates are
+and something not modelled remains. Suspected but untested causes are
 the five sensors' different gains and offsets (white readings differ by
 almost a factor of two between channels), a non-linear response to grey,
 and small odometry errors between rows; we have not separated them.
@@ -229,7 +230,8 @@ black. Fitting the twin's per-sensor response to that, then retesting at
 \subsection*{Conclusion}
 For sampling periods up to 40\,ms the black-to-white band
 (\NBandRobot\,mm) is set by the sensor's blur, not the sampling rate; at
-80\,ms sampling causes aliasing instead of blur. The digital twin predicts
+80\,ms sampling leaves gaps (dots) instead of blur. We would scan at 20--40\,ms:
+10\,ms adds data without sharpening the image. The digital twin predicts
 the robot's timing and its unseen faster scans, reaching 92--93\pct\
 similarity, but its sharper, tail-free edge keeps it below the robot's 95--97\pct\
 repeatability.
