@@ -5,8 +5,7 @@
 \newcommand{\PaperTitle}{Does sampling rate set the black-to-white transition? A raster-scanning robot and its digital twin}
 
 % Seven-digit student numbers only (keep any leading zero). No names.
-\newcommand{\StudentNumbers}{[7-digit student ID]\quad
-  [7-digit student ID]\quad [7-digit student ID]\quad [7-digit student ID]}
+\newcommand{\StudentNumbers}{2883357\quad 2970549\quad 2986928\quad 2986820}
 
 % Every number below is written by the analysis (report_numbers.tex).
 \input{report_numbers.tex}
@@ -109,8 +108,8 @@ CV & sheet, start, path & one A4 print, same start spot, back and forth \\
 \end{minipage}
 
 \vspace{3pt}
-$S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$ over 1\,mm cells both
-images cover, with darkness $d\in[0,1]$. The band comes from every reading
+$S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$, the bar being the mean over the
+1\,mm cells both images cover, with darkness $d\in[0,1]$. The band comes from every reading
 within 15\,mm of the square's two vertical edges, folded into one
 white-to-black step, averaged in 1\,mm bins; the band is the 10--90\,\%
 distance read directly from it, with no fitted model. The robot was placed by hand at the same spot beside
@@ -186,7 +185,7 @@ the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
    against the robot's similarity to its own repeat (aligned on the sheet).}
   {fig:limit}
 
-\PaperFigure[52mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[48mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -208,7 +207,8 @@ blur. Its edge is \NBandRatio\pct\ narrower than the robot's and lacks the
 robot's long tails, which explains the dark rims and is the largest single
 difference; a Gaussian spot cannot produce such tails. Even a 6\,mm spot
 leaves the twin near 94\pct, below both the 95\pct\ target and the robot's
-own repeatability, so something not modelled remains. Likely candidates are
+own repeatability, so our second prediction (a match within 5\pct) did not hold
+and something not modelled remains. Likely candidates are
 the five sensors' different gains and offsets (white readings differ by
 almost a factor of two between channels), a non-linear response to grey,
 and small odometry errors between rows; we have not separated them.
@@ -248,7 +248,7 @@ calibration (earlier scan) \texttt{calibration.json}. \par\textbf{Code:} firmwar
 batch \texttt{analysis/twin\_batch/Batch.pde} with
 \texttt{make\_jobs\_sampling.py}; analysis and figures \texttt{rebuild.py},
 \texttt{measure.py}, \texttt{edge.py}, \texttt{analyse\_sampling.py},
-\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py}. \par\textbf{Repository:} github.com/saintbridgethefirst/IMAGERASTER.\par}
+\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py}. \par\textbf{Repository:} github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION.\par}
 
 \section*{References}
 {\footnotesize

@@ -9,8 +9,8 @@ Rebuild after changing `main.tex`:
 ```sh
 pip install pymupdf && npm install docx
 python3 tex2json.py .. build/          # main.tex + report_numbers.tex -> blocks + PNG figures
-FIGSCALE=0.84 node build_docx.js build/report.json ../group_report.docx
+FIGSCALE=0.82 node build_docx.js build/report.json ../group_report.docx
 ```
 
 The LaTeX PDF (`../main.pdf`) is the reference layout; Word wraps Arial
-slightly wider, so figures are scaled to 84 % to keep three pages.
+slightly wider, so figures are scaled to 82 % to keep three pages.

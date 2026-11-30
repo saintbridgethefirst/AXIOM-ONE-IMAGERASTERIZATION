@@ -343,8 +343,8 @@ timeline
     30 Nov : group report evidence, README with video and animations
 ```
 
-Pull requests: [#1](https://github.com/saintbridgethefirst/IMAGERASTER/pull/1) twin speed and
-picture loading · [#2](https://github.com/saintbridgethefirst/IMAGERASTER/pull/2) dashboard
-characters · [#3](https://github.com/saintbridgethefirst/IMAGERASTER/pull/3) fit sheet to scan ·
-[#4](https://github.com/saintbridgethefirst/IMAGERASTER/pull/4) sampling-rate setting ·
-[#5](https://github.com/saintbridgethefirst/IMAGERASTER/pull/5) group report evidence.
+Pull requests: [#1](https://github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION/pull/1) twin speed and
+picture loading · [#2](https://github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION/pull/2) dashboard
+characters · [#3](https://github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION/pull/3) fit sheet to scan ·
+[#4](https://github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION/pull/4) sampling-rate setting ·
+[#5](https://github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION/pull/5) group report evidence.

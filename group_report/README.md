@@ -57,7 +57,7 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 | What does slow sampling do then? | At **80 ms** the samples are about 6 mm apart, wider than the band, so the image **breaks into dots** (aliasing) instead of blurring. |
 | Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.6 mm apart at 77 mm/s and 3.7 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
 | How close is the twin? | **92–93 % similar** to the robot at every rate. That includes **91–93 % at 40 PWM, which the twin was never tuned on.** |
-| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's edge is **about 18 % sharper** than the robot's (7.8 vs 9.2 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
+| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's edge is **about 15 % narrower** than the robot's (7.8 vs 9.2 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
 
 <p align="center">
   <img src="docs/img/sampling.gif" width="680" alt="Robot and twin images at 10, 20, 40 and 80 ms sampling">
