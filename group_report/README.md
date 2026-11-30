@@ -15,7 +15,22 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 > **Status.** The report (`report/main.pdf`) is a draft: the student-number line still holds
 > placeholders. Data, twin runs and analysis are complete.
 
+## Watch it run
+
+<table>
+<tr>
+<td width="34%" align="center"><img src="docs/img/robot_scan.gif" width="240" alt="The real robot raster-scanning the shapes sheet, 6x speed"><br>
+<sub><b>The real robot scanning</b> (6× speed). Forward rows, reverse rows, never turning.
+<a href="docs/video/robot_scan.mp4">Full video (50 s, mp4, no sound)</a>.</sub></td>
+<td width="33%" align="center"><img src="docs/img/robot_photo_1.jpg" width="230" alt="The robot on the printed sheet"><br>
+<sub>The test sheet: four shapes and a mm ruler, taped flat.</sub></td>
+<td width="33%" align="center"><img src="docs/img/robot_photo_2.jpg" width="230" alt="The robot at the start of a scan"><br>
+<sub>The 3Pi+ with the StampC3 board, at the start of a scan.</sub></td>
+</tr>
+</table>
+
 **Contents:**
+[Watch it run](#watch-it-run) ·
 [Key findings](#key-findings) ·
 [The setup](#the-setup) ·
 [How it works](#how-it-works) ·
@@ -336,7 +351,8 @@ group_report/
 │   └── twin_runs_sampling/  twin runs of the sampling study (201 runs)
 └── docs/
     ├── make_media.py        README animations and setup diagram
-    └── img/                 GIFs, figure PNGs, setup diagram, dashboard screenshot
+    ├── img/                 GIFs, figure PNGs, setup diagram, robot photos, dashboard screenshot
+    └── video/robot_scan.mp4 the real robot scanning (50 s, no sound)
 ```
 
 The robot firmware, dashboard and twin live at the repository root (`Controller.cpp`,
