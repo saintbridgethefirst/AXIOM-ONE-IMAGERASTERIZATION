@@ -53,11 +53,11 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 
 | Question | Answer (from 12 robot scans and 201 twin runs) |
 |---|---|
-| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The edge band is about **13 mm** (σ = 5.3 ± 0.4 mm) at 10, 20, 40 and 80 ms and at both speeds. The **sensor spot** sets it. |
+| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The 10–90 % edge band is about **9 mm** (median 9.2 mm over 12 scans) at 10, 20, 40 and 80 ms and at both speeds; the four frequency responses lie on top of each other. The **sensor's own blur** sets it. |
 | What does slow sampling do then? | At **80 ms** the samples are about 6 mm apart, wider than the band, so the image **breaks into dots** (aliasing) instead of blurring. |
 | Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.6 mm apart at 77 mm/s and 3.7 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
 | How close is the twin? | **92–93 % similar** to the robot at every rate. That includes **91–93 % at 40 PWM, which the twin was never tuned on.** |
-| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's **sensor spot is too small** (3.2 vs 5.3 mm), and something not modelled remains (most likely the five sensors' different gains). |
+| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's edge is **about 18 % sharper** than the robot's (7.8 vs 9.2 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
 
 <p align="center">
   <img src="docs/img/sampling.gif" width="680" alt="Robot and twin images at 10, 20, 40 and 80 ms sampling">
@@ -121,7 +121,7 @@ sampling period, 10/20/40/80 ms, a dashboard setting) it logs one sample.
 ```mermaid
 flowchart LR
     subgraph R[Real robot]
-      R1[printed sheet] --> R2[sensor spot<br/>σ ≈ 5.3 mm] --> R3[reading delay<br/>≈ 16 ms] --> R4[log every Δt] --> R5[(scan CSV)]
+      R1[printed sheet] --> R2[sensor blur<br/>edge ≈ 9 mm, long tails] --> R3[reading delay<br/>≈ 16 ms] --> R4[log every Δt] --> R5[(scan CSV)]
     end
     subgraph T[Digital twin]
       T1[sheet image<br/>1 px/mm] --> T2[spot σ] --> T3[delay τ] --> T4[log every Δt] --> T5[(twin CSV<br/>+ true pose)]
@@ -265,8 +265,9 @@ one-at-a-time sweeps; `calibration.json` and `geometry_sampling.json` hold the f
 <table>
 <tr>
 <td width="50%"><img src="docs/img/fig_bode.png" alt="Bode-style response"><br><sub><b>Edge frequency response.</b>
-The robot's response (solid) is the same at every sampling period and falls 3 dB by
-0.025 cycles/mm, long before sampling alone would matter (dotted). The twin (dashed) is sharper.</sub></td>
+Measured from the edges: the robot's response (solid) is the same at every sampling period and is
+3 dB down at 0.040 cycles/mm, before sampling alone would matter (dotted). The twin (dashed) is a
+little sharper (0.046).</sub></td>
 <td width="50%"><img src="docs/img/fig_step.png" alt="Step response"><br><sub><b>Edge as a step response.</b>
 The robot (points) reaches 50 % 25 ms after the edge; the twin reaches it at 22 ms with its
 20 ms delay and at -1 ms without it. The robot rises and settles more slowly: its wider spot.</sub></td>
@@ -293,30 +294,32 @@ time but grows the forward/reverse edge offset from 2.7 to 7 mm, a whole row ste
 ## History and what we learned
 
 ```mermaid
+%%{init: {'gitGraph': {'rotateCommitLabel': false}}}%%
 gitGraph
-    commit id: "4 Nov: raster firmware + dashboard"
-    commit id: "stream the scan log"
-    commit id: "digital twin added"
-    commit id: "5 Nov: scan any picture"
-    commit id: "dashboard template compare"
-    commit id: "twin loads robot scans (L)"
-    commit id: "own picture (I), rotate/crop"
-    branch fixes
-    commit id: "28 Nov: Retina lag + 2px/mm bug"
+    commit id: "firmware"
+    commit id: "scan log"
+    commit id: "twin"
+    commit id: "any picture"
+    commit id: "compare"
+    commit id: "load scans"
+    branch pr1
+    commit id: "Retina fix"
     checkout main
-    merge fixes id: "PR #1"
-    commit id: "PR #2 dashboard characters"
-    branch fit
-    commit id: "A fits sheet to scan"
+    merge pr1 id: "#1"
+    commit id: "#2"
+    branch pr3
+    commit id: "sheet fit"
     checkout main
-    merge fit id: "PR #3"
-    branch sampling
-    commit id: "log interval setting"
+    merge pr3 id: "#3"
+    branch pr4
+    commit id: "sampling"
     checkout main
-    merge sampling id: "PR #4"
-    branch evidence
-    commit id: "scans, twin runs, report"
+    merge pr4 id: "#4"
+    commit id: "#5-#8 report"
 ```
+<sub>4–5 Nov: firmware, streamed scan log, digital twin, any picture as a sheet, template compare,
+twin loads robot scans. 28–30 Nov: pull requests #1–#8 (twin fixes, dashboard characters, sheet
+fitting, sampling setting, report evidence, READMEs, A4 documentation).</sub>
 
 ```mermaid
 timeline

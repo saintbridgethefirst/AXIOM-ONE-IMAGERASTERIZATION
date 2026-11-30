@@ -103,8 +103,8 @@ CV & sheet, start, path & one A4 print, same start spot, back and forth \\
 $S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$ over 1\,mm cells both
 images cover, with darkness $d\in[0,1]$. The band comes from every reading
 within 15\,mm of the square's two vertical edges, folded into one
-white-to-black step and fitted with a Gaussian edge of width $\sigma$
-(band $=2.56\sigma$). The robot was placed by hand at the same spot beside
+white-to-black step, averaged in 1\,mm bins; the band is the 10--90\,\%
+distance read directly from it, with no fitted model. The robot was placed by hand at the same spot beside
 the sheet's ruler (the A4 page has no start cross; fitted positions agree
 to $\pm$2\,mm along the rows and $\pm$6\,mm across, one scan 15\,mm off)
 and each scan's log downloaded; periods were run in the order 10, 20, 40,
@@ -113,21 +113,24 @@ calibrated on an earlier scan, \emph{before} this study; no scan here was
 used for fitting except to locate the printed sheet (scale and position).
 
 \section{Results}
-\PaperFigure[45mm]{figures/fig_bode.pdf}{}{}
-  {Spatial frequency response of the edge (Bode-style, 30\,PWM). Solid:
-   Gaussian edge fitted to the robot for each sampling period; points: the
-   robot's measured response where it is reliable. Dashed: the twin. Dotted:
-   the loss that sampling alone would cause at each period.}
+\PaperFigure[56mm]{figures/fig_bode.pdf}{}{}
+  {Spatial frequency response of the edge (Bode-style, 30\,PWM), measured
+   from all readings within 15\,mm of an edge. Solid: robot at each sampling
+   period; dashed: twin. Dotted: the loss that sampling alone would cause at
+   each period (same colours).}
   {fig:bode}
 
-\textbf{The band does not depend on sampling rate.} The robot's edge has
-$\sigma=\NSigmaRobot\pm\NSigmaRobotSD$\,mm at every period and both speeds,
-a band of about \NBandRobot\,mm (Fig.~\ref{fig:bode}). Its response is
-3\,dB down by 0.025\,cycles/mm, well before sampling alone would matter
-(0.07\,cycles/mm at 80\,ms, above 0.14 for 40\,ms or less). The twin's edge
-is sharper: $\sigma=\NSigmaTwin$\,mm, a band of \NBandTwin\,mm.
+\textbf{The band does not depend on sampling rate.} The robot's four response
+curves lie on top of each other (Fig.~\ref{fig:bode}), 3\,dB down at
+\NFthreeRobot\,cycles/mm, before sampling alone would matter
+(0.07\,cycles/mm at 80\,ms, beyond 0.14 for 40\,ms or less). Read directly,
+the 10--90\,\% band has a median of \NBandRobot\,mm over the 12 scans
+(\NBandRobotLo--\NBandRobotHi\,mm; the widest are scans with few readings at
+the edge). The twin's edge is sharper: \NBandTwin\,mm, 3\,dB at
+\NFthreeTwin\,cycles/mm. The robot's edge also has long tails: \NTailRobot\pct\
+of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
 
-\PaperFigure[37mm]{figures/fig_images.pdf}{}{}
+\PaperFigure[44mm]{figures/fig_images.pdf}{}{}
   {Reference picture, twin and robot images and their difference (red: twin
    darker) at 10\,ms and 80\,ms sampling, 30\,PWM. Percentages: similarity.}
   {fig:images}
@@ -138,7 +141,7 @@ images break into dots along the rows in both systems
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
-\PaperFigure[50mm]{figures/fig_step.pdf}{}{}
+\PaperFigure[52mm]{figures/fig_step.pdf}{}{}
   {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
    s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
    against an ideal step, a step delayed by the twin's 20\,ms and first-order
@@ -151,12 +154,12 @@ the edge; the twin with its 20\,ms delay reaches it at \NStepTwinHalf\,ms
 and without it at \NStepTwinBaseHalf\,ms. The robot rises more slowly
 (10--90\,\% rise time \NStepRobotRise\ vs \NStepTwinRise\,ms) and reaches 95\pct\ later
 (\NStepRobotSettle\ vs \NStepTwinSettle\,ms after the edge), the time-domain view of
-its wider spot. The delay is a reading delay, not slack in the drive: the
+its wider edge and its tails. The delay is a reading delay, not slack in the drive: the
 forward/reverse offset was \NShiftThirty\,mm at \NSpeedThirty\,mm\,s$^{-1}$
 and \NShiftForty\,mm at \NSpeedForty\,mm\,s$^{-1}$, a reading
 delay of \NTauForty--\NTauThirty\,ms at both speeds.
 
-\PaperFigure[42mm]{figures/fig_limit.pdf}{}{}
+\PaperFigure[46mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
    adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
    against the robot's similarity to its own repeat (aligned on the sheet).}
@@ -167,7 +170,7 @@ delay of \NTauForty--\NTauThirty\,ms at both speeds.
 unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
 (Fig.~\ref{fig:limit}). Adding the delay moved $S$ by less than one point.
 
-\PaperFigure[38mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[42mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -181,7 +184,7 @@ the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
 \section{Discussion and conclusion}
 \subsection*{Interpretation}
 The prediction was wrong for the range we use. Between 10 and 40\,ms the
-transition band is set by the sensor's spot, about \NBandRobot\,mm wide,
+transition band is set by the sensor's own blur, about \NBandRobot\,mm wide,
 and sampling plays no measurable part because samples are 0.8--3\,mm apart.
 Sampling matters only when the spacing exceeds the band, as at 80\,ms, and
 then it does not widen the edge: it breaks the image into dots (aliasing).
@@ -191,8 +194,9 @@ only adds data.
 The twin works as expected in time and speed: it predicted the 40\,PWM scans,
 which it was never tuned on, nearly as well as the 30\,PWM ones, and its 20\,ms
 delay reproduces the robot's edge timing. It does not work as expected in
-blur. Its 3\,mm spot is too small against the robot's \NSigmaRobot\,mm, which
-explains the dark rims and is the largest single difference. Even a 6\,mm spot
+blur. Its edge is \NBandRatio\pct\ narrower than the robot's and lacks the
+robot's long tails, which explains the dark rims and is the largest single
+difference; a Gaussian spot cannot produce such tails. Even a 6\,mm spot
 leaves the twin near 94\pct, below both the 95\pct\ target and the robot's
 own repeatability, so something not modelled remains. Likely candidates are
 the five sensors' different gains and offsets (white readings differ by
@@ -204,8 +208,8 @@ We stopped optimising here because the remaining changes were inside the
 twin's own run-to-run spread ($\pm$0.5 points) while the target lay 1--3
 points beyond the best setting. The robot data are small (2 scans per
 period, 1 at 40\,PWM, one picture), and the band is measured on the square's
-edges only, so the 0.4\,mm spread in $\sigma$ is the precision of this
-estimate. The sheet also appears at \NGeomScale\ of its printed size in every
+edges only, so a single scan's band is uncertain by a few mm; the median over
+12 scans is the estimate we rely on. The sheet also appears at \NGeomScale\ of its printed size in every
 scan; whether the print or the wheel-size assumption causes this needs a
 ruler. Next, we would scan a single straight edge very slowly, so that spot
 and sampling separate cleanly, and measure each sensor on plain white and
@@ -214,16 +218,15 @@ black. Fitting the twin's per-sensor response to that, then retesting at
 
 \subsection*{Conclusion}
 For sampling periods up to 40\,ms the black-to-white band
-(\NBandRobot\,mm) is fixed by the sensor spot, not the sampling rate; at
+(\NBandRobot\,mm) is set by the sensor's blur, not the sampling rate; at
 80\,ms sampling causes aliasing instead of blur. The digital twin predicts
 the robot's timing and its unseen faster scans, reaching 92--93\pct\
-similarity, but its smaller spot keeps it below the robot's 95--97\pct\
+similarity, but its sharper, tail-free edge keeps it below the robot's 95--97\pct\
 repeatability.
 
-\newpage
 \section*{Evidence and sources}
 {\small\raggedright
-\textbf{Robot data:} \texttt{data/sampling\_scans/pwm\{30,40\}\_log\{10,20,40,80\}ms\_rep\{1,2\}.csv}
+\textbf{Robot data:} \texttt{data/sampling\_scans/}\allowbreak\texttt{pwm\{30,40\}\_}\allowbreak\texttt{log\{10,20,40,80\}ms\_}\allowbreak\texttt{rep\{1,2\}.csv}
 (dashboard downloads; \texttt{.png} dashboard images). \textbf{Twin data:}
 \texttt{analysis/twin\_runs\_sampling/<condition>/rep*.csv}.
 \textbf{Results:} \texttt{analysis/results/sampling\_summary.csv},

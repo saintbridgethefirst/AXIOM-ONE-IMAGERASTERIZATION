@@ -70,6 +70,27 @@ def fit_esf(E):
     return float(p[0]), float(abs(p[1]))
 
 
+def binned_esf(E, dx=1.0, half=15):
+    b = np.arange(-half, half + dx, dx); i = np.digitize(E[:, 0], b)
+    x = (b[:-1] + b[1:]) / 2
+    y = np.array([E[i == k, 1].mean() if np.any(i == k) else np.nan for k in range(1, len(b))])
+    return x, y
+
+
+def band_width(E):
+    """10-90 % width (mm) of the measured edge, read directly from the binned edge
+    response (no model: a Gaussian fit is pulled wide by the robot's long tails)."""
+    x, y = binned_esf(E)
+    y = np.maximum.accumulate(np.nan_to_num(y))
+    y = (y - y[:3].mean()) / (y[-3:].mean() - y[:3].mean())
+    def cross(t):
+        for k in range(len(x) - 1):
+            if y[k] < t <= y[k + 1]:
+                return x[k] + (t - y[k]) / (y[k + 1] - y[k]) * (x[k + 1] - x[k])
+        return np.nan
+    return float(cross(0.9) - cross(0.1))
+
+
 def scan_key(path):
     return os.path.basename(path)[:-4]
 
@@ -100,7 +121,7 @@ for f in sorted(glob.glob(os.path.join(DATA, '*.csv'))):
     off, pairs = row_offset(S)
     v = speed(S)
     dt = float(np.median(np.diff([s['t'] for s in S])))
-    robot[k] = dict(S=S, img=image(*rebuild(S)), pwm=pwm, ms=ms, rep=rep, E=E, d0=d0, sigma=sig, v=v,
+    robot[k] = dict(S=S, img=image(*rebuild(S)), pwm=pwm, ms=ms, rep=rep, E=E, d0=d0, sigma=sig, band=band_width(E), v=v,
                     dt=dt, shift=off, pairs=len(pairs), dur=(S[-1]['t'] - S[0]['t']) / 1000, n=len(S))
     robot[k]['vs_template'] = similarity(robot[k]['img'], template_image(GEOM[k]))
     print(f"robot {k}: dt {dt:.0f} ms, v {v:.0f}, dur {robot[k]['dur']:.1f}, sigma {sig:.2f}, lag {d0:.2f} mm, shift {off:.2f}")
@@ -160,6 +181,7 @@ for k in robot:
                      robot_vs_template=robot[k]['vs_template'],
                      twin_base_sim=b, twin_base_sim_sd=bs, twin_delay_sim=u, twin_delay_sim_sd=us,
                      twin_base_lag_mm=d0b, twin_delay_lag_mm=d0u, twin_sigma=su,
+                     robot_band_mm=robot[k]['band'], twin_band_mm=band_width(Eu),
                      twin_shift=float(np.mean([r['shift'] for r in twin[k + '_delay']])),
                      twin_dur=float(np.mean([r['dur'] for r in twin[k + '_delay']]))))
 with open(os.path.join(RES, 'sampling_summary.csv'), 'w', newline='') as fh:
@@ -194,55 +216,48 @@ ax.set_ylim(0, max(t_mean) * 1.35); ax2.set_ylim(0, max(c_mean) * 1.6)
 save('fig_pwm')
 PWM_T = dict(zip(pw, t_mean)); PWM_C = dict(zip(pw, c_mean)); PWM_F = dict(zip(pw, f_mean))
 
-# ---- Fig B: Bode-like spatial frequency response of the edge (MTF, dB)
-def mtf_from_esf(E, dx=0.25, half=15):
-    """Pooled ESF -> binned, smoothed ESF -> LSF -> |FFT|, normalised."""
-    bins = np.arange(-half, half + dx, dx)
-    idx = np.digitize(E[:, 0], bins)
-    esf = np.array([np.nanmean(E[idx == i, 1]) if np.any(idx == i) else np.nan for i in range(1, len(bins))])
-    x = (bins[:-1] + bins[1:]) / 2
-    ok = ~np.isnan(esf)
-    esf = np.interp(x, x[ok], esf[ok])
+# ---- Fig B: Bode-like spatial frequency response of the edge (MTF, dB), measured only
+def mtf_from_esf(E, dx=0.5, half=15, pad=2048):
+    """Measured edge -> line spread (derivative) -> |FFT| (zero-padded for a smooth curve),
+    normalised to 1 at zero frequency. Resolution is limited by the +-15 mm window."""
+    x, y = binned_esf(E, dx=dx, half=half)
+    ok = ~np.isnan(y)
+    y = np.interp(x, x[ok], y[ok])
     from scipy.ndimage import gaussian_filter1d
-    esf = gaussian_filter1d(esf, 2)
-    lsf = np.gradient(esf, dx) * np.hanning(len(x))
-    F = np.abs(np.fft.rfft(lsf)); F /= F[0]
-    f = np.fft.rfftfreq(len(lsf), dx)
-    return f, F
+    y = gaussian_filter1d(y, 1.0)
+    lsf = np.gradient(y, dx) * np.hanning(len(x))
+    F = np.abs(np.fft.rfft(lsf, n=pad)); F /= F[0]
+    return np.fft.rfftfreq(pad, dx), F
 
 
-fig, ax = plt.subplots(figsize=(COLW, 2.3))
-ff = np.logspace(np.log10(0.01), np.log10(0.5), 400)
+fig, ax = plt.subplots(figsize=(COLW, 2.9))
 db = lambda x: 20 * np.log10(np.maximum(np.abs(x), 1e-5))
-gauss = lambda sg: np.exp(-2 * np.pi ** 2 * sg ** 2 * ff ** 2)
 v30 = np.mean([robot[k]['v'] for k in robot if robot[k]['pwm'] == 30])
+FMAX = 0.09     # beyond this the +-15 mm edge window is too short to measure
 BODE = {}
 for ms in RATES:
     ks = [k for k in robot if robot[k]['pwm'] == 30 and robot[k]['ms'] == ms]
-    E = np.vstack([robot[k]['E'] for k in ks]); sg_r = fit_esf(E)[1]
-    Et = np.vstack([twin_esf(k + '_delay', k)[0] for k in ks]); sg_t = fit_esf(Et)[1]
-    BODE[ms] = (sg_r, sg_t)
+    E = np.vstack([robot[k]['E'] for k in ks])
+    Et = np.vstack([twin_esf(k + '_delay', k)[0] for k in ks])
+    f, F = mtf_from_esf(E); ft, Ft = mtf_from_esf(Et)
+    m = (f > 0.005) & (f <= FMAX)
+    BODE[ms] = (f[m], F[m], Ft[m])
+    ax.plot(f[m], db(F[m]), color=RATE_COL[ms], lw=1.5, label=f'robot, {ms} ms')
     dx = v30 * ms / 1000
-    ax.plot(ff, db(gauss(sg_r)), color=RATE_COL[ms], lw=1.6, label=f'robot, {ms} ms ($\\sigma$ {sg_r:.1f} mm)')
+    ff = np.linspace(0.005, FMAX, 300)
     ax.plot(ff, db(np.sinc(ff * dx)), color=RATE_COL[ms], lw=0.8, ls=(0, (1, 1.5)))
-    f, F = mtf_from_esf(E)
-    m = (f > 0) & (f <= 0.09)
-    ax.plot(f[m], db(F[m]), 'o', color=RATE_COL[ms], ms=2.6, mew=0)
-sg_tw = np.mean([v[1] for v in BODE.values()])
-ax.plot(ff, db(gauss(sg_tw)), color=TWIN, lw=1.4, ls='--', label=f'twin, all rates ($\\sigma$ {sg_tw:.1f} mm)')
+ftw = BODE[10][0]
+ax.plot(ftw, db(np.mean([v[2] for v in BODE.values()], axis=0)), color=TWIN, lw=1.5, ls='--',
+        label='twin (all periods)')
 ax.axhline(-3, color=GREY, lw=0.6)
-ax.text(0.011, -2.6, '-3 dB', fontsize=5.6, color=GREY, va='bottom')
-ax.set_xscale('log'); ax.set_xlim(0.01, 0.5); ax.set_ylim(-40, 3)
-from matplotlib.ticker import FixedLocator, NullFormatter
-ax.xaxis.set_major_locator(FixedLocator([0.01, 0.02, 0.05, 0.1, 0.2, 0.5]))
-ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x:g}'))
-ax.xaxis.set_minor_formatter(NullFormatter())
+ax.text(FMAX * 0.99, -2.7, '-3 dB', fontsize=5.6, color=GREY, ha='right', va='bottom')
+ax.set_xlim(0, FMAX); ax.set_ylim(-16, 1.5)
 ax.set_xlabel('Spatial frequency along the row (cycles/mm)'); ax.set_ylabel('Magnitude (dB)')
 from matplotlib.lines import Line2D
 h, l = ax.get_legend_handles_labels()
-h += [Line2D([], [], color='k', lw=0.8, ls=(0, (1, 1.5))), Line2D([], [], color='k', marker='o', ls='', ms=2.6)]
-l += ['sampling alone (sinc, by colour)', 'measured, robot']
-ax.legend(h, l, loc='lower left', fontsize=5.4, ncol=1)
+h += [Line2D([], [], color='k', lw=0.8, ls=(0, (1, 1.5)))]
+l += ['sampling alone (sinc), same colours']
+ax.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, -0.17), fontsize=5.4, ncol=3, columnspacing=0.8, handlelength=1.8)
 save('fig_bode')
 
 # ---- Fig I: reference | twin | robot | twin - robot, at 10 ms and 80 ms (30 PWM, rep 1)
@@ -261,7 +276,7 @@ def median_run(job, scan):
     return twin[job][int(np.argsort(sims)[len(sims) // 2])]['img']
 
 
-fig, axs = plt.subplots(2, 4, figsize=(COLW, 1.95))
+fig, axs = plt.subplots(2, 4, figsize=(COLW, 2.2))
 for row, ms in enumerate((10, 80)):
     k = f'pwm30_log{ms:02d}ms_rep1'
     t = median_run(k + '_delay', k); r_ = robot[k]['img']
@@ -322,7 +337,7 @@ tx_d, ty_d = twin_step('_delay'); tx_b, ty_b = twin_step('_base')
 SR, ST, SB = step_metrics(tb, yb), step_metrics(tx_d, ty_d), step_metrics(tx_b, ty_b)
 L_fit, T_fit = SR['t50'], SR['rise'] / 2.2
 t_settle = SR['settle']
-fig, ax = plt.subplots(figsize=(COLW, 2.45))
+fig, ax = plt.subplots(figsize=(COLW, 2.75))
 tt = np.linspace(-160, 260, 800)
 tau = CAL['delay_ms']
 ax.plot(tt, (tt >= 0).astype(float), color=IDEAL, lw=1.5, label='ideal unit step')
@@ -338,11 +353,11 @@ ax.axvline(t_settle, color='#d1495b', lw=0.7, ls='--')
 ax.text(t_settle - 4, 1.04, f'robot 95% at {t_settle:.0f} ms', fontsize=5.6, color='#d1495b', ha='right')
 ax.set_xlabel('Time from reaching the edge (ms)'); ax.set_ylabel('Normalised darkness')
 ax.set_xlim(-160, 260); ax.set_ylim(-0.05, 1.1)
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, fontsize=5.4, columnspacing=1.0, handlelength=1.8)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=5.4, columnspacing=1.0, handlelength=1.8)
 save('fig_step')
 
 # ---- Fig L: similarity to the robot: twin before/after update, vs robot repeatability and 95 % target
-fig, ax = plt.subplots(figsize=(COLW, 2.05))
+fig, ax = plt.subplots(figsize=(COLW, 2.6))
 x = np.arange(len(RATES))
 for key, lab, col, mk, ls in [('twin_base_sim', 'twin as first calibrated', '#9aa3ad', 'o', '--'),
                               ('twin_delay_sim', 'twin + 20 ms delay', TWIN, 's', '-')]:
@@ -351,11 +366,11 @@ for key, lab, col, mk, ls in [('twin_base_sim', 'twin as first calibrated', '#9a
     m40 = [100 * R[f'pwm40_log{ms:02d}ms_rep1'][key] for ms in RATES]
     ax.plot(x, m40, marker=mk, color=col, ls=':', mfc='white', label=lab + ', 40 PWM (unseen)')
 ax.plot(x, [100 * repeat[ms] for ms in RATES], 'D-', color=ROBOT, label='robot vs its own repeat')
-ax.axhline(95, color='#d1495b', lw=0.9, ls='--'); ax.text(-0.1, 94.85, 'stop: 95 %', color='#d1495b', fontsize=6, ha='left', va='top')
+ax.axhline(95, color='#d1495b', lw=0.9, ls='--'); ax.text(-0.15, 94.85, 'stop: 95 %', color='#d1495b', fontsize=6, ha='left', va='top')
 ax.set_xticks(x); ax.set_xticklabels([f'{ms} ms\n({1000 / ms:g} Hz)' for ms in RATES])
 ax.set_xlabel('Sampling period (robot and twin set alike)'); ax.set_ylabel('Similarity to robot scan (%)')
-ax.set_ylim(88.6, 97.6)
-ax.legend(loc='lower center', fontsize=5.2, ncol=2, columnspacing=0.8, handlelength=1.8)
+ax.set_ylim(90.3, 97.6)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), fontsize=5.4, ncol=2, columnspacing=0.8, handlelength=1.8)
 save('fig_limit')
 
 # ---- Fig V: vary one twin aspect at a time against the 20 ms reference scan
@@ -370,7 +385,7 @@ VARY['delay'] = [(d, *sim_job(j)) for d, j in [(0, 'sweep_delay0'), (10, 'sweep_
 VARY['sigma'] = [(s, *sim_job(j)) for s, j in [(1.5, 'sweep_sigma1.5'), (2.0, 'sweep_sigma2.0'), (3.0, 'sweep_log20'), (4.0, 'sweep_sigma4.0')] if j in twin]
 VARY['sigma'] += [(s_, *sim_job(j)) for s_, j in [(5.0, 'sweep_sigma5.0'), (6.0, 'sweep_sigma6.0')] if j in twin]
 json.dump(VARY, open(os.path.join(RES, 'sampling_vary.json'), 'w'), indent=1)
-fig, ax = plt.subplots(figsize=(COLW, 1.75))
+fig, ax = plt.subplots(figsize=(COLW, 2.2))
 names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor spot $\\sigma$', 'mm')]
 for i, (key, lab, unit) in enumerate(names):
     vals = VARY[key]; ms_ = [v[1] for v in vals]
@@ -403,8 +418,19 @@ put('SpeedThirty', f"{np.mean([robot[k]['v'] for k in r30]):.0f}"); put('SpeedFo
 put('DurThirty', f"{np.mean([robot[k]['dur'] for k in r30]):.0f}"); put('DurForty', f"{np.mean([robot[k]['dur'] for k in r40]):.1f}")
 put('SigmaRobot', f"{np.mean([robot[k]['sigma'] for k in robot]):.1f}"); put('SigmaRobotSD', f"{np.std([robot[k]['sigma'] for k in robot], ddof=1):.1f}")
 put('SigmaTwin', f"{np.mean([R[k]['twin_sigma'] for k in R]):.1f}")
-put('BandRobot', f"{2.563 * np.mean([robot[k]['sigma'] for k in robot]):.0f}")
-put('BandTwin', f"{2.563 * np.mean([R[k]['twin_sigma'] for k in R]):.0f}")
+put('BandRobot', f"{np.median([robot[k]['band'] for k in robot]):.1f}")
+put('BandRobotLo', f"{min(robot[k]['band'] for k in robot):.0f}"); put('BandRobotHi', f"{max(robot[k]['band'] for k in robot):.0f}")
+put('BandTwin', f"{np.median([R[k]['twin_band_mm'] for k in R]):.1f}")
+put('BandTwinLo', f"{min(R[k]['twin_band_mm'] for k in R):.0f}"); put('BandTwinHi', f"{max(R[k]['twin_band_mm'] for k in R):.0f}")
+put('BandRatio', f"{100 * (np.median([robot[k]['band'] for k in robot]) / np.median([R[k]['twin_band_mm'] for k in R]) - 1):.0f}")
+x_, y_ = binned_esf(np.vstack([robot[k]['E'] for k in robot]))
+put('TailRobot', f"{100 * np.nanmean(np.r_[y_[:3], 1 - y_[-3:]]):.0f}")
+x_, y_ = binned_esf(np.vstack([edge_samples(r['S'], GEOM[k]) for k in robot for r in twin[k + '_delay']]))
+put('TailTwin', f"{100 * np.nanmean(np.r_[y_[:3], 1 - y_[-3:]]):.0f}")
+f_, F_, Ft_ = BODE[20]
+def f3(F):
+    i = np.argmax(db(F) < -3); return f_[i]
+put('FthreeRobot', f"{f3(F_):.3f}"); put('FthreeTwin', f"{f3(Ft_):.3f}")
 put('LagThirty', f"{np.mean([robot[k]['d0'] for k in r30]):.1f}"); put('LagForty', f"{np.mean([robot[k]['d0'] for k in r40]):.1f}")
 put('LagMsThirty', f"{1000 * np.mean([robot[k]['d0'] / robot[k]['v'] for k in r30]):.0f}")
 put('LagMsForty', f"{1000 * np.mean([robot[k]['d0'] / robot[k]['v'] for k in r40]):.0f}")
