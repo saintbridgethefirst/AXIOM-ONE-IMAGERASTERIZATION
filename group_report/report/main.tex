@@ -113,8 +113,8 @@ $S = 1-\overline{|d_\mathrm{twin}-d_\mathrm{robot}|}$, the bar being the mean ov
 1\,mm cells both images cover, with darkness $d\in[0,1]$. The band comes from every reading
 within 15\,mm of the square's two vertical edges, folded into one
 white-to-black step, averaged in 1\,mm bins; the band is the 10--90\,\%
-distance read directly from it, with no fitted model. The robot was placed by hand at the same spot beside
-the sheet's ruler (the A4 page has no start cross; fitted positions agree
+distance read directly from it, with no fitted model. The robot was placed by hand with its axle on the
+printed ruler's 20\,mm mark (the A4 page has no start cross; fitted positions agree
 to $\pm$2\,mm along the rows and $\pm$6\,mm across, one scan 15\,mm off)
 and each scan's log downloaded; periods were run in the order 10, 20, 40,
 80\,ms, then repeated, so drift such as battery discharge (not logged) would
@@ -221,8 +221,9 @@ points beyond the best setting. The robot data are small (2 scans per
 period, 1 at 40\,PWM, one picture), and the band is measured on the square's
 edges only, so a single scan's band is uncertain by a few mm; the median over
 12 scans is the estimate we rely on. The sheet also appears at \NGeomScale\ of its printed size in every
-scan; whether the print or the wheel-size assumption causes this needs a
-ruler. Next, we would scan a single straight edge very slowly, so that spot
+scan; a ruler shows the print is true size (40.0\,mm square), so the robot
+under-reports distance, as a wheel radius of about 17.4 rather than 16\,mm
+would (untested here). Next, we would scan a single straight edge very slowly, so that spot
 and sampling separate cleanly, and measure each sensor on plain white and
 black. Fitting the twin's per-sensor response to that, then retesting at
 40\,PWM, would show whether the last 3--4 points are the sensors.
