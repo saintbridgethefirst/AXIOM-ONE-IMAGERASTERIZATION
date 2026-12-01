@@ -87,8 +87,8 @@ every point is seen by several rows.
 
 \subsection*{Variables, metrics and procedure}
 \begin{minipage}{\linewidth}
-\captionof{table}{Variables and values. Robot: 2 scans per period at 30\,PWM,
-1 at 40\,PWM (\NNScans\ scans); twin: $n=\NNTwin$ per condition. IV/DV/CV:
+\captionof{table}{Variables and values. Robot: 2 scans per period at 30 and
+40\,PWM (\NNScans\ scans); twin: $n=\NNTwin$ per condition. IV/DV/CV:
 independent, dependent, controlled variable.}
 \label{tab:variables}
 \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.05}
@@ -115,10 +115,10 @@ within 15\,mm of the square's two vertical edges, folded into one
 white-to-black step, averaged in 1\,mm bins; the band is the 10--90\,\%
 distance read directly from it, with no fitted model. The robot was placed by hand with its axle on the
 printed ruler's 20\,mm mark (the A4 page has no start cross; fitted positions agree
-to $\pm$2\,mm along the rows and $\pm$6\,mm across, one scan 15\,mm off)
-and each scan's log downloaded; periods were run in the order 10, 20, 40,
-80\,ms, then repeated, so drift such as battery discharge (not logged) would
-show between repeats. All 12 scans completed; none was excluded. The twin's motor gain and its 20\,ms delay were
+to $\pm$2\,mm along the rows and $\pm$4\,mm across)
+and each scan's log downloaded; periods ran 10 to 80\,ms, then 80 to 10\,ms,
+alternating the two speeds, so drift such as battery discharge (not logged) would
+show between repeats. All 16 scans completed; none was excluded. The twin's motor gain and its 20\,ms delay were
 calibrated on an earlier scan, \emph{before} this study; no scan here was
 used for fitting except to locate the printed sheet (scale and position), so a placement error is not scored as a twin error.
 
@@ -134,7 +134,7 @@ used for fitting except to locate the printed sheet (scale and position), so a p
 curves lie on top of each other (Fig.~\ref{fig:bode}), 3\,dB down at
 \NFthreeRobot\,cycles/mm, before sampling alone would matter
 (0.07\,cycles/mm at 80\,ms, beyond 0.14 for 40\,ms or less). Read directly,
-the 10--90\,\% band has a median of \NBandRobot\,mm over the 12 scans
+the 10--90\,\% band has a median of \NBandRobot\,mm over the 16 scans
 (\NBandRobotLo--\NBandRobotHi\,mm; the widest are scans with few readings at
 the edge). The twin's edge is sharper: \NBandTwin\,mm, 3\,dB at
 \NFthreeTwin\,cycles/mm. The robot's edge also has long tails: \NTailRobot\pct\
@@ -147,7 +147,7 @@ of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
 
 At 80\,ms, samples are 6\,mm apart along a row, far wider than the
 1\,mm image cells, so most cells get no reading and the images break into
-dots in both systems (Fig.~\ref{fig:images}); the edge itself is no wider and the twin still reaches 92\pct\ similarity. In every
+dots in both systems (Fig.~\ref{fig:images}); the edge itself is no wider and the twin still reaches 91--92\pct\ similarity. In every
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
@@ -176,13 +176,13 @@ unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
 
 \textbf{Varying the twin.} We then tried to close the gap by changing one twin
 setting at a time (Fig.~\ref{fig:vary}). Slowing the twin's sampling to match
-the robot's blur changed $S$ by 0.2 points (\NVarylogOZ\ to
+the robot's blur changed $S$ by 0.4 points (\NVarylogOZ\ to
 \NVarylogEZ\pct), the delay by 0.3; only the spot mattered, from
 \NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
 
 \PaperFigure[44mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
-   adding the delay, at 30\,PWM (2 scans) and the unseen 40\,PWM (1 scan),
+   adding the delay, at 30\,PWM and the unseen 40\,PWM (2 scans each),
    against the robot's similarity to its own repeat (aligned on the sheet).}
   {fig:limit}
 
@@ -207,7 +207,7 @@ delay reproduces the robot's edge timing. It does not work as expected in
 blur. Its edge is \NBandRatio\pct\ narrower than the robot's and lacks the
 robot's long tails, which explains the dark rims and is the largest single
 difference; a Gaussian spot cannot produce such tails. Even a 6\,mm spot
-leaves the twin near 94\pct, below both the 95\pct\ target and the robot's
+leaves the twin near 92\pct, below both the 95\pct\ target and the robot's
 own repeatability, so our second prediction (a match within 5\pct) did not hold
 and something not modelled remains. Suspected but untested causes are
 the five sensors' different gains and offsets (white readings differ by
@@ -216,25 +216,25 @@ and small odometry errors between rows; we have not separated them.
 
 \subsection*{Limits and next experiment}
 We stopped optimising here because the remaining changes were inside the
-twin's own run-to-run spread ($\pm$0.5 points) while the target lay 1--3
+twin's own run-to-run spread ($\pm$0.5 points) while the target lay 2--3
 points beyond the best setting. The robot data are small (2 scans per
-period, 1 at 40\,PWM, one picture), and the band is measured on the square's
+period and speed, one picture), and the band is measured on the square's
 edges only, so a single scan's band is uncertain by a few mm; the median over
-12 scans is the estimate we rely on. The sheet also appears at \NGeomScale\ of its printed size in every
+16 scans is the estimate we rely on. The sheet also appears at \NGeomScale\ of its printed size in every
 scan; a ruler shows the print is true size (40.0\,mm square), so the robot
 under-reports distance, as a wheel radius of about 17.4 rather than 16\,mm
 would (untested here). Next, we would scan a single straight edge very slowly, so that spot
 and sampling separate cleanly, and measure each sensor on plain white and
 black. Fitting the twin's per-sensor response to that, then retesting at
-40\,PWM, would show whether the last 3--4 points are the sensors.
+40\,PWM, would show whether the last 4 points are the sensors.
 
 \subsection*{Conclusion}
 For sampling periods up to 40\,ms the black-to-white band
 (\NBandRobot\,mm) is set by the sensor's blur, not the sampling rate; at
 80\,ms sampling leaves gaps (dots) instead of blur. We would scan at 20--40\,ms:
 10\,ms adds data without sharpening the image. The digital twin predicts
-the robot's timing and its unseen faster scans, reaching 92--93\pct\
-similarity, but its sharper, tail-free edge keeps it below the robot's 95--97\pct\
+the robot's timing and its unseen faster scans, reaching 91--92\pct\
+similarity, but its sharper, tail-free edge keeps it below the robot's 96--97\pct\
 repeatability.
 
 \section*{Evidence and sources}

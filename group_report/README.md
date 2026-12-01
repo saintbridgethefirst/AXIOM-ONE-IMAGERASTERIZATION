@@ -53,11 +53,11 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 
 | Question | Answer (from 12 robot scans and 201 twin runs) |
 |---|---|
-| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The 10–90 % edge band is about **9 mm** (median 9.2 mm over 12 scans) at 10, 20, 40 and 80 ms and at both speeds; the four frequency responses lie on top of each other. The **sensor's own blur** sets it. |
+| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The 10–90 % edge band is about **10 mm** (median 9.6 mm over 16 scans) at 10, 20, 40 and 80 ms and at both speeds; the four frequency responses lie on top of each other. The **sensor's own blur** sets it. |
 | What does slow sampling do then? | At **80 ms** the samples are about 6 mm apart, wider than the band, so the image **breaks into dots** (aliasing) instead of blurring. |
 | Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.6 mm apart at 77 mm/s and 3.7 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
 | How close is the twin? | **92–93 % similar** to the robot at every rate. That includes **91–93 % at 40 PWM, which the twin was never tuned on.** |
-| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's edge is **about 15 % narrower** than the robot's (7.8 vs 9.2 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
+| When do we stop improving the twin? | The robot matches **itself at 96–97 %** between repeat scans. The best twin setting reached about **92 %**, so a gap remains. The twin's edge is **about 22 % narrower** than the robot's (7.5 vs 9.6 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
 
 <p align="center">
   <img src="docs/img/sampling.gif" width="680" alt="Robot and twin images at 10, 20, 40 and 80 ms sampling">
@@ -76,8 +76,8 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 > in `DigitalTwin/` is the template's general-purpose sheet and was **not** used here.
 
 - **Sheet:** the A4 shapes page, taped flat. It was printed from a phone image with no stored size, and
-  appears in every scan at **0.92** of its nominal size (fitted from the scans). Whether the print or
-  the robot's wheel-size assumption causes this needs a ruler on the 40 mm square.
+  appears in every scan at **0.90** of its nominal size (fitted from the scans). A ruler shows the
+  print is true size (40.0 mm square), so the robot under-reports distance (wheel radius?).
 - **Start:** this page has **no start cross**. The robot was placed by hand at the same spot beside the
   ruler, facing along the rows (photos above). The fitted sheet positions agree to about ±2 mm along the
   rows and ±6 mm across, except one scan about 15 mm off.
@@ -157,7 +157,7 @@ flowchart TD
 ```
 
 **Calibration is kept apart from evaluation.** The twin's speed and delay were fitted on one
-earlier scan (`run4`) *before* the sampling scans existed. None of the 12 scans is used for
+earlier scan (`run4`) *before* the sampling scans existed. None of the 16 scans is used for
 fitting, except to find where the printed sheet lay under the robot.
 
 ---
@@ -190,8 +190,8 @@ Port 80 is raw telemetry, not the page.
 3. Place the robot at the same spot each time: beside the ruler like the photos, or with its axle on
    the cross if you printed one (better, and recommended). Press **Start scan**. When it finishes, press
    **Download CSV** and name it `pwm30_log10ms_rep1.csv`.
-4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do one round at 40 PWM.
-   That's 12 scans, about 40 minutes.
+4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do the same two rounds at 40 PWM.
+   That's 16 scans, about 50 minutes (1 Dec set: 10→80 ms, then 80→10 ms, alternating speeds).
 
 Tips: keep the laptop on the robot's WiFi (turn off auto-join for other networks), and charge the
 battery before the 40 PWM round.
@@ -330,6 +330,7 @@ timeline
     29 Nov (a) : first real comparison, twin and robot images 25-34 % different : cause was the setup (print scale, start pose), not the robot : added sheet fitting (A key)
     29 Nov (b) : forward and reverse rows disagree by 2.4 mm : a 16 ms reading delay, now modelled in the twin
     29 Nov (c) : 12 scans at 4 sampling rates : the sensor spot, not sampling, sets the edge up to 40 ms
+    1 Dec : all 16 scans redone (2 per period at 30 and 40 PWM), placement within ±2-4 mm : same findings; first set kept as sampling_scans_v1
 ```
 
 **What we'd tell the next team:**
@@ -341,8 +342,8 @@ timeline
    than just fits.
 4. **Know when to stop.** Once the twin is within the robot's own repeat-to-repeat difference, more
    model detail can't be seen in the data.
-5. **Open questions:** whether the 0.92 scale is the print or the wheel radius (measure with a
-   ruler), and what the last 3–4 similarity points are (per-sensor gains?).
+5. **Open questions:** why the robot under-reports distance by 10 % (the print is true
+   size; wheel radius?), and what the last 4 similarity points are (per-sensor gains?).
 
 ---
 
