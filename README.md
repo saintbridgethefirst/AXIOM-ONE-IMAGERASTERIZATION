@@ -101,8 +101,8 @@ arduino-cli compile --upload -p /dev/cu.usbserial-XXXX \
 ```
 
 2. Join the robot's WiFi and open **http://192.168.4.1:8080** (port 80 is raw telemetry, not the page).
-3. Print a sheet at 100 % / Actual size and put the robot's wheel-axle centre on its start cross. Our
-   tests all used an **A4** sheet (four shapes, see `group_report/`); make one from any picture with
+3. Print a sheet at 100 % / Actual size and put the robot's wheel-axle centre on its start mark. Our
+   tests all used an **A4** sheet (four shapes, axle on the printed ruler's 20 mm mark, see `group_report/`); make one from any picture with
    `tools/make_sheet.py` or the twin's `I` key. The **A3** test sheet (`DigitalTwin/test_sheet_A3.pdf`)
    is optional. Press **Start scan**.
 4. Press **Download CSV** when it finishes. Load it into the twin with **L** to compare.
@@ -323,8 +323,8 @@ instructions to repeat it.
 <table>
 <tr>
 <td width="50%"><img src="group_report/docs/img/fig_limit.png" alt="Twin vs robot similarity"><br>
-<sub>The twin matches the robot at 92–93 %, including speeds it was never tuned on; the robot
-matches itself at 95–97 %.</sub></td>
+<sub>The twin matches the robot at 91–92 %, including speeds it was never tuned on; the robot
+matches itself at 96–97 %.</sub></td>
 <td width="50%"><img src="group_report/docs/img/fig_step.png" alt="Edge step response"><br>
 <sub>A black/white edge as a step response: the robot reads about 20 ms late and rises more slowly
 than the twin (a wider edge with long tails).</sub></td>

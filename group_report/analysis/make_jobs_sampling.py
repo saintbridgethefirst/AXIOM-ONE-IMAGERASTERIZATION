@@ -12,7 +12,7 @@ Jobs (n = 5 repeats each):
   <scan>_base     twin as first calibrated: no reading delay
   <scan>_delay    + the 20 ms reading delay (the updated twin)
   sweep_*         on the reference scan pwm30_log20ms_rep1 only: the twin's
-                  sampling period, delay and sensor spot varied one at a time
+                  sampling period, delay and sensor footprint varied one at a time
   pwm_*           PWM sweep (20-60) for the operating-point chart
 """
 import json, os, sys, glob

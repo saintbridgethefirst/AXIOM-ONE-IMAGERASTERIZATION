@@ -5,7 +5,7 @@ class RobotSurface_c {
 
 /**
  * @brief Model of one downward-facing reflectance sensor.
- * @details Position, spot size and response come from ModelParameters_c.
+ * @details Position, footprint size and response come from ModelParameters_c.
  * The surface image is 1 pixel per mm, centred on its world offset, with
  * image y inverted relative to world y (as in the template).
  *
