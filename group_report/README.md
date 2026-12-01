@@ -51,13 +51,13 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 
 ## Key findings
 
-| Question | Answer (from 12 robot scans and 201 twin runs) |
+| Question | Answer (from 16 robot scans and 241 twin runs) |
 |---|---|
-| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The 10–90 % edge band is about **9 mm** (median 9.2 mm over 12 scans) at 10, 20, 40 and 80 ms and at both speeds; the four frequency responses lie on top of each other. The **sensor's own blur** sets it. |
-| What does slow sampling do then? | At **80 ms** the samples are about 6 mm apart, wider than the band, so the image **breaks into dots** (aliasing) instead of blurring. |
-| Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.6 mm apart at 77 mm/s and 3.7 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
-| How close is the twin? | **92–93 % similar** to the robot at every rate. That includes **91–93 % at 40 PWM, which the twin was never tuned on.** |
-| When do we stop improving the twin? | The robot matches **itself at 95–97 %** between repeat scans. The best twin setting reached about **94 %**, so a gap remains. The twin's edge is **about 15 % narrower** than the robot's (7.8 vs 9.2 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
+| Does the **sampling rate** set the black-to-white edge? | **No, not up to 40 ms.** The 10–90 % edge band is about **10 mm** (median 9.6 mm over 16 scans; 9.1–9.7 mm at 10–40 ms) at both speeds, and the four frequency responses agree to their 3 dB point. At 80 ms the band reads wider (12 mm) only because few readings fall near each edge. The **sensor's own blur** sets it. |
+| What does slow sampling do then? | At **80 ms** the samples are 6–9 mm apart along a row, far wider than the 1 mm image cells, so most cells get no reading and the image **breaks into dots** instead of blurring. |
+| Does the robot read late? | **Yes, about 16–17 ms.** Edges seen on forward and reverse rows are 2.7 mm apart at 78 mm/s and 3.6 mm apart at 114 mm/s. The shift grows with speed, so it's a reading delay, not gear backlash. |
+| How close is the twin? | **91–92 % similar** to the robot at every rate (91.4–91.8 % at 30 PWM). That includes **91.2–92.3 % at 40 PWM, which the twin was never tuned on.** |
+| When do we stop improving the twin? | The robot matches **itself at 96–97 %** between repeat scans. The best twin setting reached about **92 %**, so a gap remains. The twin's edge is **about 22 % narrower** than the robot's (7.5 vs 9.6 mm) and lacks the robot's **long tails** (5 % of the contrast still missing 15 mm from an edge, 2 % in the twin), and something not modelled remains (most likely the five sensors' different gains). |
 
 <p align="center">
   <img src="docs/img/sampling.gif" width="680" alt="Robot and twin images at 10, 20, 40 and 80 ms sampling">
@@ -76,11 +76,11 @@ report: the robot scans, every twin run, the analysis, and the report, so that a
 > in `DigitalTwin/` is the template's general-purpose sheet and was **not** used here.
 
 - **Sheet:** the A4 shapes page, taped flat. It was printed from a phone image with no stored size, and
-  appears in every scan at **0.92** of its nominal size (fitted from the scans). Whether the print or
-  the robot's wheel-size assumption causes this needs a ruler on the 40 mm square.
+  appears in every scan at **0.90** of its nominal size (fitted from the scans). A ruler shows the
+  print is true size (40.0 mm square), so the robot under-reports distance (wheel radius?).
 - **Start:** this page has **no start cross**. The robot was placed by hand at the same spot beside the
   ruler, facing along the rows (photos above). The fitted sheet positions agree to about ±2 mm along the
-  rows and ±6 mm across, except one scan about 15 mm off.
+  rows and ±4 mm across (1 Dec scans; the axle is placed on the printed ruler's 20 mm mark).
 - **Path:** 17 rows of 160 mm, 7 mm apart, back and forth. Even rows go forward, odd rows in
   reverse, with a 50 mm run-in past each row end to change line. **The robot never turns on the spot.**
 - **Sensors:** DN1–DN5 are not a straight bar. DN2–DN4 sit 40–41 mm ahead of the axle, 9 mm apart;
@@ -121,7 +121,7 @@ sampling period, 10/20/40/80 ms, a dashboard setting) it logs one sample.
 ```mermaid
 flowchart LR
     subgraph R[Real robot]
-      R1[printed sheet] --> R2[sensor blur<br/>edge ≈ 9 mm, long tails] --> R3[reading delay<br/>≈ 16 ms] --> R4[log every Δt] --> R5[(scan CSV)]
+      R1[printed sheet] --> R2[sensor blur<br/>edge ≈ 10 mm, long tails] --> R3[reading delay<br/>≈ 16 ms] --> R4[log every Δt] --> R5[(scan CSV)]
     end
     subgraph T[Digital twin]
       T1[sheet image<br/>1 px/mm] --> T2[spot σ] --> T3[delay τ] --> T4[log every Δt] --> T5[(twin CSV<br/>+ true pose)]
@@ -157,7 +157,7 @@ flowchart TD
 ```
 
 **Calibration is kept apart from evaluation.** The twin's speed and delay were fitted on one
-earlier scan (`run4`) *before* the sampling scans existed. None of the 12 scans is used for
+earlier scan (`run4`) *before* the sampling scans existed. None of the 16 scans is used for
 fitting, except to find where the printed sheet lay under the robot.
 
 ---
@@ -190,8 +190,8 @@ Port 80 is raw telemetry, not the page.
 3. Place the robot at the same spot each time: beside the ruler like the photos, or with its axle on
    the cross if you printed one (better, and recommended). Press **Start scan**. When it finishes, press
    **Download CSV** and name it `pwm30_log10ms_rep1.csv`.
-4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do one round at 40 PWM.
-   That's 12 scans, about 40 minutes.
+4. Repeat for 20, 40 and 80 ms, then run the whole round again (rep2). Do the same two rounds at 40 PWM.
+   That's 16 scans, about 50 minutes (1 Dec set: 10→80 ms, then 80→10 ms, alternating speeds).
 
 Tips: keep the laptop on the robot's WiFi (turn off auto-join for other networks), and charge the
 battery before the 40 PWM round.
@@ -203,6 +203,7 @@ battery before the 40 PWM round.
 ```sh
 cd group_report/analysis
 python3 -m pip install -r requirements.txt
+python3 fit_geometry_sampling.py             # where the sheet lay under each scan -> results/geometry_sampling.json
 python3 make_jobs_sampling.py /tmp/batch     # writes /tmp/batch/batch_jobs.json and sheets/
 ```
 
@@ -218,8 +219,10 @@ Copy the resulting `runs/` folder to `analysis/twin_runs_sampling/`.
 
 ```sh
 cd group_report/analysis
-python3 analyse_sampling.py     # figures 2-7 -> report/figures, numbers -> report/report_numbers.tex
-python3 make_diagram.py         # figure 1 (state machine + data flow)
+python3 analyse_sampling.py     # figures 3-8 -> report/figures, numbers -> report/report_numbers.tex
+python3 make_summary_table.py   # table 2
+python3 make_diagram.py         # figure 2 (state machine + data flow)
+python3 make_setup_fig.py       # figure 1 (photo + scan path)
 cd ../docs && python3 make_media.py   # the README animations and setup diagram
 cd ../report && tectonic main.tex     # or upload report/ to Overleaf
 ```
@@ -266,28 +269,28 @@ one-at-a-time sweeps; `calibration.json` and `geometry_sampling.json` hold the f
 <tr>
 <td width="50%"><img src="docs/img/fig_bode.png" alt="Bode-style response"><br><sub><b>Edge frequency response.</b>
 Measured from the edges: the robot's response (solid) is the same at every sampling period and is
-3 dB down at 0.040 cycles/mm, before sampling alone would matter (dotted). The twin (dashed) is a
-little sharper (0.046).</sub></td>
+3 dB down at 0.043 cycles/mm, before sampling alone would matter (dotted). The twin (dashed) is a
+little sharper (0.047).</sub></td>
 <td width="50%"><img src="docs/img/fig_step.png" alt="Step response"><br><sub><b>Edge as a step response.</b>
-The robot (points) reaches 50 % 25 ms after the edge; the twin reaches it at 22 ms with its
-20 ms delay and at -1 ms without it. The robot rises and settles more slowly: its wider spot.</sub></td>
+The robot (points) reaches 50 % 21 ms after the edge; the twin reaches it at 23 ms with its
+20 ms delay and at 1 ms without it. The robot rises and settles more slowly: its wider edge and tails.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/img/fig_images.png" alt="Images"><br><sub><b>Reference, twin, robot and difference</b> at 10 ms
 and 80 ms. Red rims: the twin is darker at shape edges because its band is narrower.</sub></td>
-<td><img src="docs/img/fig_limit.png" alt="Similarity limit"><br><sub><b>How close the twin gets:</b> 92–93 %,
-including the unseen 40 PWM scans, against the robot's 95–97 % with itself and the 95 % stop line.</sub></td>
+<td><img src="docs/img/fig_limit.png" alt="Similarity limit"><br><sub><b>How close the twin gets:</b> 91–92 %,
+including the unseen 40 PWM scans, against the robot's 96–97 % with itself and the 95 % stop line.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/img/fig_vary.png" alt="Vary one setting"><br><sub><b>Which twin setting matters?</b>
-Sampling period 0.2 points, delay 0.3, sensor spot 2.2. Even a 6 mm spot stays below 95 %.</sub></td>
+Sampling period 0.4 points, delay 0.3, sensor footprint 2.1. Even a 6 mm footprint stays below 95 %.</sub></td>
 <td><img src="docs/img/fig_pwm.png" alt="PWM choice"><br><sub><b>Why 30 PWM:</b> doubling PWM halves the scan
-time but grows the forward/reverse edge offset from 2.7 to 7 mm, a whole row step.</sub></td>
+time but grows the forward/reverse edge offset from 2.8 to 7.2 mm, a whole row step.</sub></td>
 </tr>
 </table>
 
 <p align="center"><img src="docs/img/fig_impl.png" width="520" alt="State machine and data flow"><br>
-<sub>Report figure 1: the state machine and the robot/twin data flow.</sub></p>
+<sub>Report figure 2: the state machine and the robot/twin data flow.</sub></p>
 
 ---
 
@@ -329,20 +332,21 @@ timeline
     28 Nov : twin ran at 11 fps and drew sheets at 2x size on Retina Macs : fixed (55 fps, 1 px/mm), else every comparison is wrong
     29 Nov (a) : first real comparison, twin and robot images 25-34 % different : cause was the setup (print scale, start pose), not the robot : added sheet fitting (A key)
     29 Nov (b) : forward and reverse rows disagree by 2.4 mm : a 16 ms reading delay, now modelled in the twin
-    29 Nov (c) : 12 scans at 4 sampling rates : the sensor spot, not sampling, sets the edge up to 40 ms
+    29 Nov (c) : 12 scans at 4 sampling rates : the sensor footprint, not sampling, sets the edge up to 40 ms
+    1 Dec : all 16 scans redone (2 per period at 30 and 40 PWM), placement within ±2-4 mm : same findings; first set kept as sampling_scans_v1
 ```
 
 **What we'd tell the next team:**
-1. **Check the setup before blaming the model.** Our first twin-vs-robot gap was mostly the paper
-   (printed at 92 %) and where the robot was placed, not the robot itself.
+1. **Check the setup before blaming the model.** Our first twin-vs-robot gap was mostly the sheet
+   fit (scale and position) and where the robot was placed, not the twin itself.
 2. **Use a metric that sees the effect.** The 2.4 mm delay comb hardly moves whole-image similarity.
    A forward-vs-reverse edge shift shows it clearly.
 3. **Calibrate on one scan, test on others.** It's the only way to show the twin *predicts* rather
    than just fits.
 4. **Know when to stop.** Once the twin is within the robot's own repeat-to-repeat difference, more
    model detail can't be seen in the data.
-5. **Open questions:** whether the 0.92 scale is the print or the wheel radius (measure with a
-   ruler), and what the last 3–4 similarity points are (per-sensor gains?).
+5. **Open questions:** why the robot under-reports distance by 10 % (the print is true
+   size; wheel radius?), and what the last 4 similarity points are (per-sensor gains?).
 
 ---
 
@@ -351,9 +355,11 @@ timeline
 ```
 group_report/
 ├── README.md                ← this file
-├── report/                  main.tex, main.pdf, report_numbers.tex (generated), figures/
+├── report/                  main.tex, main.pdf, group_report.docx, report_numbers.tex and
+│                            table_sampling.tex (generated), figures/, word/ (Word build)
 ├── data/
-│   ├── sampling_scans/      12 robot scans (.csv) + dashboard images (.png)
+│   ├── sampling_scans/      16 robot scans, 1 Dec (.csv) + dashboard images (.png)
+│   ├── sampling_scans_v1/   the first 12 scans (29 Nov), kept for the record
 │   ├── robot_scans/         3 earlier scans (run4 = twin calibration, new, run2 rotated)
 │   └── shapes_template.png  the scanned picture (A4 page)
 ├── analysis/
@@ -361,13 +367,17 @@ group_report/
 │   ├── measure.py           sheet position/scale fit, forward-reverse row shift, speed
 │   ├── edge.py              black-to-white edge samples and widths
 │   ├── analyse_sampling.py  every figure and number of the report
-│   ├── make_diagram.py      figure 1
+│   ├── make_diagram.py      figure 2 (state machine + data flow)
+│   ├── make_setup_fig.py    figure 1 (photo + scan path)
+│   ├── fit_geometry_sampling.py  sheet position and scale under each scan
+│   ├── make_summary_table.py     table 2
 │   ├── make_jobs_sampling.py  twin batch job list
 │   ├── analyse_group.py, make_jobs.py   the earlier setup/speed/delay study
 │   ├── results/             summaries and fitted values
 │   ├── twin_batch/          Batch.pde (twin batch driver) + job lists
 │   ├── twin_runs/           twin runs of the earlier study
-│   └── twin_runs_sampling/  twin runs of the sampling study (201 runs)
+│   ├── twin_runs_sampling/  twin runs of the sampling study (241 runs, 1 Dec scans)
+│   └── twin_runs_sampling_v1/  twin runs for the first 12 scans
 └── docs/
     ├── make_media.py        README animations and setup diagram
     ├── img/                 GIFs, figure PNGs, setup diagram, robot photos, dashboard screenshot

@@ -16,7 +16,7 @@ class SheetFit_c {
 
   // Robot scan cells: world position and darkness 0..1.
   float[] cx, cy, cd;
-  // The sheet as darkness, blurred like the sensor spot.
+  // The sheet as darkness, blurred like the sensor footprint.
   float[] dark;
   int sw, sh;
   float offX, offY, offDark;

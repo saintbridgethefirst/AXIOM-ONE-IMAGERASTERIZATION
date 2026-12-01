@@ -20,7 +20,7 @@ CROP = (269, 497, 861, 1087)       # the four shapes plus ~5 mm white border
 
 
 def picture(rot90=0, blur=3.0):
-    """Darkness 0..1 of the cropped picture at 1 px per mm, blurred by a 3 mm sensor spot."""
+    """Darkness 0..1 of the cropped picture at 1 px per mm, blurred by a 3 mm sensor footprint."""
     im = Image.open(PIC).convert('L').crop(CROP)
     w, h = im.size
     im = im.resize((round(w / PX_PER_MM), round(h / PX_PER_MM)), Image.LANCZOS)

@@ -101,8 +101,8 @@ arduino-cli compile --upload -p /dev/cu.usbserial-XXXX \
 ```
 
 2. Join the robot's WiFi and open **http://192.168.4.1:8080** (port 80 is raw telemetry, not the page).
-3. Print a sheet at 100 % / Actual size and put the robot's wheel-axle centre on its start cross. Our
-   tests all used an **A4** sheet (four shapes, see `group_report/`); make one from any picture with
+3. Print a sheet at 100 % / Actual size and put the robot's wheel-axle centre on its start mark. Our
+   tests all used an **A4** sheet (four shapes, axle on the printed ruler's 20 mm mark, see `group_report/`); make one from any picture with
    `tools/make_sheet.py` or the twin's `I` key. The **A3** test sheet (`DigitalTwin/test_sheet_A3.pdf`)
    is optional. Press **Start scan**.
 4. Press **Download CSV** when it finishes. Load it into the twin with **L** to compare.
@@ -180,7 +180,7 @@ When it is not connected to a robot it shows a simulated scan so you can explore
 - **Scan PWM**: speed against image sharpness (motor lag, sensor timing). Measured: about 77 mm/s
   at 30 PWM and 114 mm/s at 40 PWM.
 - **Sampling** (*Log every* 10/20/40/80 ms): how often a sample is logged. Up to 40 ms the image
-  hardly changes (the sensor spot sets the sharpness); at 80 ms the rows break into dots.
+  hardly changes (the sensor footprint sets the sharpness); at 80 ms the rows break into dots.
 - **Brightness scaling**: *each sensor to its own range* vs *one shared range*. The shared range
   shows stripes where sensors differ in offset and gain (your reflectance characterisation).
 - **Sensor footprint**: how wide each reading is spread when the image is rebuilt.
@@ -317,14 +317,14 @@ Edit `dashboard/dashboard.html`, then run `python3 dashboard/make_header.py` and
 
 [`group_report/`](group_report/README.md) holds our experiments: 15 robot scans, about 390 twin runs,
 the analysis that makes every figure, and the report. It explains how sampling rate, a ~16 ms reading
-delay and the sensor spot shape the image, and how close the twin gets, with step-by-step
+delay and the sensor footprint shape the image, and how close the twin gets, with step-by-step
 instructions to repeat it.
 
 <table>
 <tr>
 <td width="50%"><img src="group_report/docs/img/fig_limit.png" alt="Twin vs robot similarity"><br>
-<sub>The twin matches the robot at 92–93 %, including speeds it was never tuned on; the robot
-matches itself at 95–97 %.</sub></td>
+<sub>The twin matches the robot at 91–92 %, including speeds it was never tuned on; the robot
+matches itself at 96–97 %.</sub></td>
 <td width="50%"><img src="group_report/docs/img/fig_step.png" alt="Edge step response"><br>
 <sub>A black/white edge as a step response: the robot reads about 20 ms late and rises more slowly
 than the twin (a wider edge with long tails).</sub></td>

@@ -42,7 +42,7 @@ with *Next row is on: the left* (rows go up the page). With the default settings
 
 - four shapes, like our original sheet;
 - grey steps 0–100 % (sensor response);
-- bars **across** the rows, 1–6 mm (along-row resolution: sensor spot, delay, speed);
+- bars **across** the rows, 1–6 mm (along-row resolution: sensor footprint, delay, speed);
 - bars **along** the rows, 2–6 mm (across-row resolution: row pitch, pose error).
 
 `surface.png` is the same sheet at 1 pixel per mm, and `surface.json` says where it sits and which
@@ -87,7 +87,7 @@ automatically. `sheets/example_house.pdf` is an example on A4. Each sheet also g
 *Compare with your template* panel to compare a real scan with it.
 
 Tips: high-contrast pictures scan best (`--bw`); details smaller than about 3 mm blur away (the
-sensor spot); keep the picture under about 170 × 105 mm for A4, or up to about 290 × 190 mm on A3.
+sensor footprint); keep the picture under about 170 × 105 mm for A4, or up to about 290 × 190 mm on A3.
 The robot itself needs about 10 cm of flat table beyond both ends of the rows.
 
 `tools/make_test_sheet.py` regenerates the test sheet. You can also export any sheet from Inkscape

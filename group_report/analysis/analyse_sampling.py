@@ -257,7 +257,7 @@ from matplotlib.lines import Line2D
 h, l = ax.get_legend_handles_labels()
 h += [Line2D([], [], color='k', lw=0.8, ls=(0, (1, 1.5)))]
 l += ['sampling alone (sinc), same colours']
-ax.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, -0.17), fontsize=5.4, ncol=3, columnspacing=0.8, handlelength=1.8)
+ax.legend(h, l, loc='upper center', bbox_to_anchor=(0.5, -0.17), fontsize=6.2, ncol=3, columnspacing=0.8, handlelength=1.8)
 save('fig_bode')
 
 # ---- Fig I: reference | twin | robot | twin - robot, at 10 ms and 80 ms (30 PWM, rep 1)
@@ -353,7 +353,7 @@ ax.axvline(t_settle, color='#d1495b', lw=0.7, ls='--')
 ax.text(t_settle - 4, 1.04, f'robot 95% at {t_settle:.0f} ms', fontsize=5.6, color='#d1495b', ha='right')
 ax.set_xlabel('Time from reaching the edge (ms)'); ax.set_ylabel('Normalised darkness')
 ax.set_xlim(-160, 260); ax.set_ylim(-0.05, 1.1)
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=5.4, columnspacing=1.0, handlelength=1.8)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=6.2, columnspacing=1.0, handlelength=1.8)
 save('fig_step')
 
 # ---- Fig L: similarity to the robot: twin before/after update, vs robot repeatability and 95 % target
@@ -370,7 +370,7 @@ ax.axhline(95, color='#d1495b', lw=0.9, ls='--'); ax.text(-0.15, 94.85, 'stop: 9
 ax.set_xticks(x); ax.set_xticklabels([f'{ms} ms\n({1000 / ms:g} Hz)' for ms in RATES])
 ax.set_xlabel('Sampling period (robot and twin set alike)'); ax.set_ylabel('Similarity to robot scan (%)')
 ax.set_ylim(90.3, 97.6)
-ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), fontsize=5.4, ncol=2, columnspacing=0.8, handlelength=1.8)
+ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), fontsize=6.2, ncol=2, columnspacing=0.8, handlelength=1.8)
 save('fig_limit')
 
 # ---- Fig V: vary one twin aspect at a time against the 20 ms reference scan
@@ -386,7 +386,7 @@ VARY['sigma'] = [(s, *sim_job(j)) for s, j in [(1.5, 'sweep_sigma1.5'), (2.0, 's
 VARY['sigma'] += [(s_, *sim_job(j)) for s_, j in [(5.0, 'sweep_sigma5.0'), (6.0, 'sweep_sigma6.0')] if j in twin]
 json.dump(VARY, open(os.path.join(RES, 'sampling_vary.json'), 'w'), indent=1)
 fig, ax = plt.subplots(figsize=(COLW, 2.2))
-names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor spot $\\sigma$', 'mm')]
+names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor footprint $\\sigma$', 'mm')]
 for i, (key, lab, unit) in enumerate(names):
     vals = VARY[key]; ms_ = [v[1] for v in vals]
     ax.plot([min(ms_), max(ms_)], [i, i], color='#c9ced6', lw=6, solid_capstyle='round', zorder=1)
@@ -397,7 +397,7 @@ for i, (key, lab, unit) in enumerate(names):
         ax.text(lo_v[1], i - 0.36, f'{lo_v[0]:g}', ha='center', va='top', fontsize=5.6, color='#444444')
         ax.text(hi_v[1], i - 0.36, f'{hi_v[0]:g}', ha='center', va='top', fontsize=5.6, color='#444444')
     else:
-        ax.text((lo_v[1] + hi_v[1]) / 2, i - 0.36, ', '.join(f'{v[0]:g}' for v in vals), ha='center', va='top', fontsize=5.4, color='#444444')
+        ax.text((lo_v[1] + hi_v[1]) / 2, i - 0.36, ', '.join(f'{v[0]:g}' for v in vals), ha='center', va='top', fontsize=6.2, color='#444444')
     ax.text(min(ms_) - 0.15, i, f'{lab} ({unit})', ha='right', va='center', fontsize=6.4)
     ax.text(max(ms_) + 0.15, i, f'{max(ms_) - min(ms_):.1f} pts', ha='left', va='center', fontsize=6, color='#d1495b')
 ax.axvline(100 * repeat[20], color=ROBOT, lw=0.8, ls='--')
