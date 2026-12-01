@@ -319,10 +319,21 @@ gitGraph
     checkout main
     merge pr4 id: "#4"
     commit id: "#5-#8 report"
+    commit id: "#9 charts"
+    commit id: "#10 template"
+    commit id: "#11 layout"
+    commit id: "#12 review"
+    branch pr13
+    commit id: "TA fixes"
+    commit id: "16 rescans"
+    checkout main
+    merge pr13 id: "#13"
 ```
 <sub>4–5 Nov: firmware, streamed scan log, digital twin, any picture as a sheet, template compare,
 twin loads robot scans. 28–30 Nov: pull requests #1–#8 (twin fixes, dashboard characters, sheet
-fitting, sampling setting, report evidence, READMEs, A4 documentation).</sub>
+fitting, sampling setting, report evidence, READMEs, A4 documentation). 30 Nov–1 Dec: #9–#13 (chart
+overlaps, template cross-check, column layout, review fixes, the TA's feedback, all 16 scans redone,
+footprint terminology, Table 2, evidence on page 4).</sub>
 
 ```mermaid
 timeline
@@ -333,6 +344,7 @@ timeline
     29 Nov (a) : first real comparison, twin and robot images 25-34 % different : cause was the setup (print scale, start pose), not the robot : added sheet fitting (A key)
     29 Nov (b) : forward and reverse rows disagree by 2.4 mm : a 16 ms reading delay, now modelled in the twin
     29 Nov (c) : 12 scans at 4 sampling rates : the sensor footprint, not sampling, sets the edge up to 40 ms
+    30 Nov : TA and peer feedback : 80 ms explanation corrected, IV/DV/CV defined, claims limited to the tested range
     1 Dec : all 16 scans redone (2 per period at 30 and 40 PWM), placement within ±2-4 mm : same findings; first set kept as sampling_scans_v1
 ```
 
