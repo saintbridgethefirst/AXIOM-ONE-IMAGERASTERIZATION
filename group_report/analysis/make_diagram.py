@@ -65,8 +65,8 @@ def chip(x, y, w, t, fc, ec):
     ax.text(x + w / 2, y + 3.2, t, ha='center', va='center', fontsize=SS, linespacing=1.05)
 
 
-lanes = [(15.5, 'robot', ['printed\nsheet', 'sensor\nspot', 'reading\ndelay', 'log every\n$\\Delta t$', 'rebuild'], '#f1f1f1', '#555555'),
-         (5.5, 'twin', ['sheet image\n1 px/mm', 'spot $\\sigma$', 'delay $\\tau$', 'log every\n$\\Delta t$', 'rebuild'], '#eef3fa', BLUE)]
+lanes = [(15.5, 'robot', ['printed\nsheet', 'sensor\nfootprint', 'reading\ndelay', 'log every\n$\\Delta t$', 'rebuild'], '#f1f1f1', '#555555'),
+         (5.5, 'twin', ['sheet image\n1 px/mm', 'footprint $\\sigma$', 'delay $\\tau$', 'log every\n$\\Delta t$', 'rebuild'], '#eef3fa', BLUE)]
 xs = [11, 26, 40, 54, 68]; wd = [13, 12, 12, 12, 11]
 for y, name, steps, fc, ec in lanes:
     ax.text(1.5, y + 3.2, name, fontsize=TS, fontweight='bold', va='center')

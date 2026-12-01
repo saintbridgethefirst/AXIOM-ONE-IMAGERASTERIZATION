@@ -180,7 +180,7 @@ When it is not connected to a robot it shows a simulated scan so you can explore
 - **Scan PWM**: speed against image sharpness (motor lag, sensor timing). Measured: about 77 mm/s
   at 30 PWM and 114 mm/s at 40 PWM.
 - **Sampling** (*Log every* 10/20/40/80 ms): how often a sample is logged. Up to 40 ms the image
-  hardly changes (the sensor spot sets the sharpness); at 80 ms the rows break into dots.
+  hardly changes (the sensor footprint sets the sharpness); at 80 ms the rows break into dots.
 - **Brightness scaling**: *each sensor to its own range* vs *one shared range*. The shared range
   shows stripes where sensors differ in offset and gain (your reflectance characterisation).
 - **Sensor footprint**: how wide each reading is spread when the image is rebuilt.
@@ -317,7 +317,7 @@ Edit `dashboard/dashboard.html`, then run `python3 dashboard/make_header.py` and
 
 [`group_report/`](group_report/README.md) holds our experiments: 15 robot scans, about 390 twin runs,
 the analysis that makes every figure, and the report. It explains how sampling rate, a ~16 ms reading
-delay and the sensor spot shape the image, and how close the twin gets, with step-by-step
+delay and the sensor footprint shape the image, and how close the twin gets, with step-by-step
 instructions to repeat it.
 
 <table>

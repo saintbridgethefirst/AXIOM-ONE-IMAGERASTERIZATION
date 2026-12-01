@@ -386,7 +386,7 @@ VARY['sigma'] = [(s, *sim_job(j)) for s, j in [(1.5, 'sweep_sigma1.5'), (2.0, 's
 VARY['sigma'] += [(s_, *sim_job(j)) for s_, j in [(5.0, 'sweep_sigma5.0'), (6.0, 'sweep_sigma6.0')] if j in twin]
 json.dump(VARY, open(os.path.join(RES, 'sampling_vary.json'), 'w'), indent=1)
 fig, ax = plt.subplots(figsize=(COLW, 2.2))
-names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor spot $\\sigma$', 'mm')]
+names = [('log', 'twin sampling period', 'ms'), ('delay', 'twin reading delay', 'ms'), ('sigma', 'twin sensor footprint $\\sigma$', 'mm')]
 for i, (key, lab, unit) in enumerate(names):
     vals = VARY[key]; ms_ = [v[1] for v in vals]
     ax.plot([min(ms_), max(ms_)], [i, i], color='#c9ced6', lw=6, solid_capstyle='round', zorder=1)

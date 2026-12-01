@@ -35,7 +35,7 @@ by cell (Fig.~\ref{fig:setup}).
 Raster scanning a surface is a coverage problem; back-and-forth
 (boustrophedon) rows are the standard solution because they cover a
 rectangle without gaps or turns~[1,\,2]. The image is then limited where black
-meets white: a sensor with a finite spot and a discrete sampling interval
+meets white: a sensor with a finite footprint and a discrete sampling interval
 turns a sharp edge into a gradual \emph{transition band}. Sampling theory sets
 the spacing needed to resolve a given detail~[3]; the band itself is measured
 as an edge-spread or modulation transfer function~[4], for example with the
@@ -52,10 +52,10 @@ rate, would match the robot to within 5\pct, about the robot's own scan-to-scan 
 
 \section{Implementation}
 We model three elements that shape the transition band
-(Fig.~\ref{fig:impl}): the sensor spot, the delay between a reading and the
+(Fig.~\ref{fig:impl}): the sensor footprint, the delay between a reading and the
 pose it is logged with, and the sampling period $\Delta t$. The robot's
 sampling period is a scan setting (10--80\,ms, a whole number of 10\,ms
-control cycles); the twin has the same setting and also exposes its spot
+control cycles); the twin has the same setting and also exposes its footprint
 size $\sigma$ and delay $\tau$. The StampC3 drivers and the twin framework
 are the unit's starter code; the raster controller, scan log, sampling
 setting, rebuild and the twin's calibrated values are ours.
@@ -65,7 +65,7 @@ setting, rebuild and the twin's calibrated values are ours.
    arrows are the conditions that change mode; dir $=\pm1$ is the drive
    direction, $x$ comes from odometry). Odd rows are driven in reverse, so the
    robot never turns. Bottom: data flow. The robot and the twin pass a sheet
-   through a sensor spot, a reading delay and sampling every $\Delta t$ into
+   through a sensor footprint, a reading delay and sampling every $\Delta t$ into
    the same rebuild; the two images and their edges are then compared.}
   {fig:impl}
 
@@ -98,7 +98,7 @@ independent, dependent, controlled variable.}
 \midrule
 IV & sampling period $\Delta t$ & 10, 20, 40, 80\,ms (robot and twin) \\
 IV & scan PWM & 30; 40 (unseen by the twin) \\
-IV & twin delay $\tau$ / spot $\sigma$ & 0--30\,ms / 1.5--6\,mm \\
+IV & twin delay $\tau$ / footprint $\sigma$ & 0--30\,ms / 1.5--6\,mm \\
 DV & similarity $S$ & \% (twin vs robot image) \\
 DV & transition band & mm (10--90\,\% edge width) \\
 DV & edge response & ms (50\,\%, rise, settling) \\
@@ -177,16 +177,16 @@ unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
 \textbf{Varying the twin.} We then tried to close the gap by changing one twin
 setting at a time (Fig.~\ref{fig:vary}). Slowing the twin's sampling to match
 the robot's blur changed $S$ by 0.4 points (\NVarylogOZ\ to
-\NVarylogEZ\pct), the delay by 0.3; only the spot mattered, from
+\NVarylogEZ\pct), the delay by 0.3; only the footprint mattered, from
 \NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
 
-\PaperFigure[44mm]{figures/fig_limit.pdf}{}{}
+\PaperFigure[42mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
    adding the delay, at 30\,PWM and the unseen 40\,PWM (2 scans each),
    against the robot's similarity to its own repeat (aligned on the sheet).}
   {fig:limit}
 
-\PaperFigure[38mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[37mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -206,7 +206,7 @@ which it was never tuned on, nearly as well as the 30\,PWM ones, and its 20\,ms
 delay reproduces the robot's edge timing. It does not work as expected in
 blur. Its edge is \NBandRatio\pct\ narrower than the robot's and lacks the
 robot's long tails, which explains the dark rims and is the largest single
-difference; a Gaussian spot cannot produce such tails. Even a 6\,mm spot
+difference; a Gaussian footprint cannot produce such tails. Even a 6\,mm footprint
 leaves the twin near 92\pct, below both the 95\pct\ target and the robot's
 own repeatability, so our second prediction (a match within 5\pct) did not hold
 and something not modelled remains. Suspected but untested causes are
@@ -223,7 +223,7 @@ edges only, so a single scan's band is uncertain by a few mm; the median over
 16 scans is the estimate we rely on. The sheet also appears at \NGeomScale\ of its printed size in every
 scan; a ruler shows the print is true size (40.0\,mm square), so the robot
 under-reports distance, as a wheel radius of about 17.4 rather than 16\,mm
-would (untested here). Next, we would scan a single straight edge very slowly, so that spot
+would (untested here). Next, we would scan a single straight edge very slowly, so that footprint
 and sampling separate cleanly, and measure each sensor on plain white and
 black. Fitting the twin's per-sensor response to that, then retesting at
 40\,PWM, would show whether the last 4 points are the sensors.

@@ -280,7 +280,7 @@ including the unseen 40 PWM scans, against the robot's 95–97 % with itself and
 </tr>
 <tr>
 <td><img src="docs/img/fig_vary.png" alt="Vary one setting"><br><sub><b>Which twin setting matters?</b>
-Sampling period 0.2 points, delay 0.3, sensor spot 2.2. Even a 6 mm spot stays below 95 %.</sub></td>
+Sampling period 0.2 points, delay 0.3, sensor footprint 2.2. Even a 6 mm spot stays below 95 %.</sub></td>
 <td><img src="docs/img/fig_pwm.png" alt="PWM choice"><br><sub><b>Why 30 PWM:</b> doubling PWM halves the scan
 time but grows the forward/reverse edge offset from 2.7 to 7 mm, a whole row step.</sub></td>
 </tr>
@@ -329,7 +329,7 @@ timeline
     28 Nov : twin ran at 11 fps and drew sheets at 2x size on Retina Macs : fixed (55 fps, 1 px/mm), else every comparison is wrong
     29 Nov (a) : first real comparison, twin and robot images 25-34 % different : cause was the setup (print scale, start pose), not the robot : added sheet fitting (A key)
     29 Nov (b) : forward and reverse rows disagree by 2.4 mm : a 16 ms reading delay, now modelled in the twin
-    29 Nov (c) : 12 scans at 4 sampling rates : the sensor spot, not sampling, sets the edge up to 40 ms
+    29 Nov (c) : 12 scans at 4 sampling rates : the sensor footprint, not sampling, sets the edge up to 40 ms
     1 Dec : all 16 scans redone (2 per period at 30 and 40 PWM), placement within ±2-4 mm : same findings; first set kept as sampling_scans_v1
 ```
 
