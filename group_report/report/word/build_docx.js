@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell,
-  AlignmentType, BorderStyle, WidthType, SectionType, Footer, Header, PageNumber,
+  AlignmentType, BorderStyle, WidthType, SectionType, Footer, Header, PageNumber, PageBreak,
   TabStopType, ShadingType,
 } = require('docx');
 
@@ -43,7 +43,9 @@ const para = (children, o = {}) => new Paragraph({
 const children = [];
 let tableNo = 0;
 for (const b of data.blocks) {
-  if (b.type === 'h1') {
+  if (b.type === 'pagebreak') {
+    children.push(new Paragraph({ children: [new PageBreak()] }));
+  } else if (b.type === 'h1') {
     children.push(new Paragraph({ children: [new TextRun({ text: b.text, font: FONT, bold: true, size: BODY + 4 })],
       spacing: { before: 120, after: 40 }, keepNext: true }));
   } else if (b.type === 'h2') {
@@ -71,7 +73,8 @@ for (const b of data.blocks) {
     tableNo += 1;
     children.push(para([new TextRun({ text: `Table ${tableNo}. `, font: FONT, bold: true, size: BODY - 2 }),
       ...runs(b.cap, { size: BODY - 2 })], { align: AlignmentType.LEFT, keepNext: true, after: 40 }));
-    const widths = [9, 31, COLW_MM - 40].map(w => Math.round(w * MM));
+    const ncol = b.rows[0].length;
+    const widths = (ncol === 3 ? [9, 31, COLW_MM - 40] : [12, 20, 15, 14, COLW_MM - 61]).map(w => Math.round(w * MM));
     const total = widths.reduce((a, c) => a + c, 0);
     const line = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
     const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };

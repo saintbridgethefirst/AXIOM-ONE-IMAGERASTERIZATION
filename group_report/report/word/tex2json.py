@@ -14,7 +14,9 @@ for m in re.finditer(r'\\newcommand\{\\(\w+)\}\{([^}]*)\}', nums):
     macros[m.group(1)] = m.group(2)
 macros['pct'] = '\\,\\%'
 
-body = src[src.index('\\begin{multicols*}{2}') + len('\\begin{multicols*}{2}'):src.index('\\end{multicols*}')]
+body = src[src.index('\\begin{multicols*}{2}') + len('\\begin{multicols*}{2}'):src.rindex('\\end{multicols*}')]
+body = body.replace('\\end{multicols*}\n\\clearpage\n\\begin{multicols*}{2}', '\\PAGEBREAKX')
+body = re.sub(r'\\csname @@input\\endcsname (\S+)', lambda m: open(os.path.join(REP, m.group(1))).read(), body)
 body = re.sub(r'(?m)^%.*$', '', body)
 body = body.replace('\\raggedcolumns', '').replace('\\vspace{3pt}', '')
 
@@ -23,6 +25,7 @@ labels = {}
 for i, m in enumerate(re.finditer(r'\\PaperFigure\[[^\]]*\]\{[^}]*\}\{\}\{\}\s*\{.*?\}\s*\{(fig:[\w-]+)\}', body, re.S)):
     labels[m.group(1)] = str(i + 1)
 labels['tab:variables'] = '1'
+labels['tab:summary'] = '2'
 
 MATH = [(r'\Delta', 'Δ'), (r'\sigma', 'σ'), (r'\tau', 'τ'), (r'\pm', '±'), (r'\in', '∈'),
         (r'\mathrm', ''), (r'\,', '\u2009')]
@@ -97,7 +100,7 @@ def clean(t):
 
 blocks = []
 # split into chunks on structural commands
-tok = re.compile(r'\\section\*?\{([^}]*)\}|\\subsection\*\{([^}]*)\}|'
+tok = re.compile(r'\\PAGEBREAKX|\\section\*?\{([^}]*)\}|\\subsection\*\{([^}]*)\}|'
                  r'\\PaperFigure\[(\d+)mm\]\{([^}]*)\}\{\}\{\}\s*\{(.*?)\}\s*\{(fig:[\w-]+)\}|'
                  r'\\begin\{minipage\}.*?\\end\{minipage\}|'
                  r'\{\\small\\raggedright(.*?)\\par\}|\{\\footnotesize(.*?)\\par\}', re.S)
@@ -114,7 +117,9 @@ def paras(text):
 for m in tok.finditer(body):
     paras(body[pos:m.start()])
     g = m.group(0)
-    if g.startswith('\\section'):
+    if g == '\\PAGEBREAKX':
+        blocks.append({'type': 'pagebreak'})
+    elif g.startswith('\\section'):
         star = g.startswith('\\section*')
         if not star:
             secno += 1

@@ -58,7 +58,12 @@ sampling period is a scan setting (10--80\,ms, a whole number of 10\,ms
 control cycles); the twin has the same setting and also exposes its footprint
 size $\sigma$ and delay $\tau$. The StampC3 drivers and the twin framework
 are the unit's starter code; the raster controller, scan log, sampling
-setting, rebuild and the twin's calibrated values are ours.
+setting, rebuild and the twin's calibrated values are ours. In the twin,
+each sensor reads the sheet image through a Gaussian footprint of width
+$\sigma$ and reports it $\tau$ late, so it is logged with a later pose. Both
+systems are rebuilt by the same code: each reading is placed where odometry
+put that sensor, scaled per sensor (2nd percentile white, 98th black) and
+averaged over 1\,mm cells.
 
 \PaperFigure[73mm]{figures/fig_impl.pdf}{}{}
   {Top: controller state machine (boxes are modes, logged with every sample;
@@ -130,7 +135,7 @@ used for fitting except to locate the printed sheet (scale and position), so a p
    each period (same colours).}
   {fig:bode}
 
-\textbf{Over 10--80\,ms the band does not depend on sampling rate.} The robot's four response
+\textbf{Up to 40\,ms the band does not depend on sampling rate.} The robot's four response
 curves lie on top of each other (Fig.~\ref{fig:bode}), 3\,dB down at
 \NFthreeRobot\,cycles/mm, before sampling alone would matter
 (0.07\,cycles/mm at 80\,ms, beyond 0.14 for 40\,ms or less). Read directly,
@@ -139,6 +144,23 @@ the 10--90\,\% band has a median of \NBandRobot\,mm over the 16 scans
 the edge). The twin's edge is sharper: \NBandTwin\,mm, 3\,dB at
 \NFthreeTwin\,cycles/mm. The robot's edge also has long tails: \NTailRobot\pct\
 of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
+At 80\,ms the robot's band reads wider (Table~\ref{tab:summary}) because few
+readings fall near each edge; its response in Fig.~\ref{fig:bode} is no lower.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Each sampling period, both speeds pooled (4 robot scans):
+sample spacing at 30/40\,PWM, median 10--90\,\% band and the twin's
+similarity $S$ (with delay, range over scans).}
+\label{tab:summary}
+\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}l c c c X@{}}
+\toprule
+$\Delta t$ (ms) & spacing (mm) & robot (mm) & twin (mm) & $S$ (\%) \\
+\midrule
+\csname @@input\endcsname table_sampling.tex
+\bottomrule
+\end{tabularx}
+\end{minipage}
 
 \PaperFigure[56mm]{figures/fig_images.pdf}{}{}
   {Reference picture, twin and robot images and their difference (red: twin
@@ -147,11 +169,11 @@ of the contrast is still missing 15\,mm from the edge (twin: \NTailTwin\pct).
 
 At 80\,ms, samples are 6\,mm apart along a row, far wider than the
 1\,mm image cells, so most cells get no reading and the images break into
-dots in both systems (Fig.~\ref{fig:images}); the edge itself is no wider and the twin still reaches 91--92\pct\ similarity. In every
+dots in both systems (Fig.~\ref{fig:images}); the twin's edge is no wider and the twin still reaches 91--92\pct\ similarity. In every
 image the twin is darker in a rim round each shape, which is the narrower
 twin band.
 
-\PaperFigure[56mm]{figures/fig_step.pdf}{}{}
+\PaperFigure[72mm]{figures/fig_step.pdf}{}{}
   {Edge response in time, robot at 10\,ms sampling (points, mean $\pm$
    s.e.\ over all readings within 15\,mm of an edge) and twin (lines),
    against an ideal step, a step delayed by the twin's 20\,ms and first-order
@@ -170,8 +192,8 @@ and \NShiftForty\,mm at \NSpeedForty\,mm\,s$^{-1}$, a reading
 delay of \NTauForty--\NTauThirty\,ms at both speeds.
 
 \textbf{How close the twin gets.} The twin reaches
-\NUpdEZ--\NUpdOZ\pct\ at 30\,PWM and \NUpdFortyEZ--\NUpdFortyOZ\pct\ at the
-unseen 40\,PWM; the robot repeats itself at \NRepEZ--\NRepTZ\pct\
+\NUpdOZ--\NUpdFZ\pct\ at 30\,PWM and \NUpdFortyEZ--\NUpdFortyFZ\pct\ at the
+unseen 40\,PWM; the robot repeats itself at \NRepTZ--\NRepFZ\pct\
 (Fig.~\ref{fig:limit}). Adding the delay moved $S$ by less than one point.
 
 \textbf{Varying the twin.} We then tried to close the gap by changing one twin
@@ -180,13 +202,13 @@ the robot's blur changed $S$ by 0.4 points (\NVarylogOZ\ to
 \NVarylogEZ\pct), the delay by 0.3; only the footprint mattered, from
 \NVarysigmaOpV\pct\ at 1.5\,mm to \NVarysigmaSpZ\pct\ at 6\,mm.
 
-\PaperFigure[42mm]{figures/fig_limit.pdf}{}{}
+\PaperFigure[58mm]{figures/fig_limit.pdf}{}{}
   {Similarity between twin and robot at each sampling period, before and after
    adding the delay, at 30\,PWM and the unseen 40\,PWM (2 scans each),
    against the robot's similarity to its own repeat (aligned on the sheet).}
   {fig:limit}
 
-\PaperFigure[37mm]{figures/fig_vary.pdf}{}{}
+\PaperFigure[54mm]{figures/fig_vary.pdf}{}{}
   {One twin setting varied at a time against the 20\,ms robot scan ($n=5$
    each; labels: lowest and highest values tested). Red: range of $S$.}
   {fig:vary}
@@ -237,6 +259,10 @@ the robot's timing and its unseen faster scans, reaching 91--92\pct\
 similarity, but its sharper, tail-free edge keeps it below the robot's 96--97\pct\
 repeatability.
 
+\end{multicols*}
+\clearpage
+\begin{multicols*}{2}
+\raggedcolumns
 \section*{Evidence and sources}
 {\small\raggedright
 \textbf{Robot data:} \texttt{data/sampling\_scans/}\allowbreak\texttt{pwm\{30,40\}\_}\allowbreak\texttt{log\{10,20,40,80\}ms\_}\allowbreak\texttt{rep\{1,2\}.csv}
@@ -251,7 +277,8 @@ calibration (earlier scan) \texttt{calibration.json}. \par\textbf{Code:} firmwar
 batch \texttt{analysis/twin\_batch/Batch.pde} with
 \texttt{make\_jobs\_sampling.py}; analysis and figures \texttt{rebuild.py},
 \texttt{measure.py}, \texttt{edge.py}, \texttt{analyse\_sampling.py},
-\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py}. \par\textbf{Repository:} github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION.\par}
+\texttt{make\_diagram.py}, \texttt{make\_setup\_fig.py},
+\texttt{fit\_geometry\_sampling.py}, \texttt{make\_summary\_table.py}. \par\textbf{Repository:} github.com/saintbridgethefirst/AXIOM-ONE-IMAGERASTERIZATION.\par}
 
 \section*{References}
 {\footnotesize
